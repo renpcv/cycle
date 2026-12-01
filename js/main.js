@@ -224,8 +224,10 @@ window.addEventListener('keydown', (e) => {
 });
 
 // Big hand: 1 px white dots, denser where the hand is darker in the density map (stippled, not a gradient).
-// Same seed every time, so the dots don't shimmer when the window is resized.
-const HAND = { src: 'assets/hand-density.png', height: 0.9, maxDensity: 0.5, seed: 1014 };
+// pattern 'random': scattered dots (same seed every time, so they don't shimmer on resize);
+// pattern 'even': evenly spaced dots (Floyd-Steinberg error diffusion).
+// density = map ** gamma * maxDensity: a higher gamma thins the mid-tones, for more contrast.
+const HAND = { src: 'assets/hand-density.png', height: 0.9, pattern: 'random', maxDensity: 0.7, gamma: 2.2, seed: 1014 };
 const handMap = new Image();
 handMap.onload = () => drawBigHand(cameraBox.getBoundingClientRect());
 handMap.src = HAND.src;
@@ -240,12 +242,30 @@ function drawBigHand(c) {
   g.clearRect(0, 0, w, h);
   g.drawImage(handMap, 0, 0, w, h);                       // density map, scaled to the dot grid
   const img = g.getImageData(0, 0, w, h), px = img.data;
-  let s = HAND.seed;                                       // mulberry32
-  const rand = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  for (let i = 0; i < px.length; i += 4) {
-    const on = rand() < (px[i] / 255) * HAND.maxDensity;
-    px[i] = px[i + 1] = px[i + 2] = 255; px[i + 3] = on ? 255 : 0;
+  const d = new Float32Array(w * h);
+  for (let i = 0; i < d.length; i++) d[i] = (px[i * 4] / 255) ** HAND.gamma * HAND.maxDensity;
+  const on = new Uint8Array(w * h);
+  if (HAND.pattern === 'even') {
+    for (let y = 0; y < h; y++) {                          // serpentine Floyd-Steinberg
+      const s = y % 2 ? -1 : 1;
+      for (let k = 0; k < w; k++) {
+        const x = s > 0 ? k : w - 1 - k, i = y * w + x;
+        on[i] = d[i] >= 0.5 ? 1 : 0;
+        const e = d[i] - on[i];
+        if (x + s >= 0 && x + s < w) d[i + s] += e * 7 / 16;
+        if (y + 1 < h) {
+          if (x - s >= 0 && x - s < w) d[i + w - s] += e * 3 / 16;
+          d[i + w] += e * 5 / 16;
+          if (x + s >= 0 && x + s < w) d[i + w + s] += e / 16;
+        }
+      }
+    }
+  } else {
+    let s = HAND.seed;                                     // mulberry32
+    const rand = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    for (let i = 0; i < d.length; i++) on[i] = rand() < d[i] ? 1 : 0;
   }
+  for (let i = 0; i < on.length; i++) { px[i * 4] = px[i * 4 + 1] = px[i * 4 + 2] = 255; px[i * 4 + 3] = on[i] ? 255 : 0; }
   g.putImageData(img, 0, 0);
 }
 
