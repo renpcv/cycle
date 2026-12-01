@@ -54,6 +54,12 @@ const filters = Object.fromEntries(Object.keys(JOINTS).flatMap((j) => [[j + 'x',
 export const hand = { active: false, spread: 0, angle: 0, palm: 0, palmShape: false, touching: false, engaged: false, gain: 0, locked: true, hold: 0, showHelp: false };
 const mem = { prev: null, palmSeen: -99, fired: false, t: null, lastUse: 0 };
 
+// L key: lock / unlock directly (counts as use, so an unlock isn't auto-locked straight away)
+export function toggleLock() {
+  hand.locked = !hand.locked;
+  mem.lastUse = performance.now() / 1000;
+}
+
 let recognizer = null, video = null, overlay = null, ctx = null, onSpin = () => {}, landmarks = null;
 
 export async function initHands({ videoEl, overlayEl, spin }) {

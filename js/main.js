@@ -3,7 +3,7 @@
 import { PARAMS, values, ui, clampSet, initKeyboard, updateKeyboard } from './params.js';
 import { initImages, useLocalFiles, useArenaChannel, arenaChannelSlug } from './images.js';
 import { initWheel, setItems, setLayout, featuredIndex, snapSpin, cardCount, render } from './wheel.js';
-import { hand, GESTURE, initHands, startCamera, markers } from './hands.js';
+import { hand, GESTURE, initHands, startCamera, markers, toggleLock } from './hands.js';
 import { isSheet, readSheet, findFilenameColumn, columnNames, chooseColumns, notice, buildCaptions, imageKey } from './captions.js';
 
 const $ = (sel) => document.querySelector(sel);
@@ -216,6 +216,7 @@ function placeNotes() {
 // G hides or shows the hand notes and its own line (the 5-second palm instructions still appear)
 window.addEventListener('keydown', (e) => {
   if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || document.querySelector('dialog[open]')) return;
+  if ((e.key === 'l' || e.key === 'L') && !e.repeat) toggleLock();   // L: lock / unlock the gesture controls
   if (e.key === 'g' || e.key === 'G') {
     cameraNotes.classList.toggle('notes-hidden');
     gNote.classList.toggle('g-hidden', cameraNotes.classList.contains('notes-hidden'));
