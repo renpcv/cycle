@@ -223,15 +223,38 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
+// Big hand: 1 px white dots, denser where the hand is darker in the density map (stippled, not a gradient).
+// Same seed every time, so the dots don't shimmer when the window is resized.
+const HAND = { src: 'assets/hand-density.png', height: 0.9, maxDensity: 0.5, seed: 1014 };
+const handMap = new Image();
+handMap.onload = () => drawBigHand(cameraBox.getBoundingClientRect());
+handMap.src = HAND.src;
+function drawBigHand(c) {
+  if (!handMap.complete || !handMap.naturalWidth || !c.height) return;
+  const h = Math.round(c.height * HAND.height), w = Math.round(h * handMap.naturalWidth / handMap.naturalHeight);
+  Object.assign(bigHand.style, { width: w + 'px', height: h + 'px',
+    left: Math.round((c.width - w) / 2) + 'px', top: Math.round((c.height - h) / 2) + 'px' });
+  if (bigHand.width === w && bigHand.height === h) return;
+  bigHand.width = w; bigHand.height = h;
+  const g = bigHand.getContext('2d');
+  g.clearRect(0, 0, w, h);
+  g.drawImage(handMap, 0, 0, w, h);                       // density map, scaled to the dot grid
+  const img = g.getImageData(0, 0, w, h), px = img.data;
+  let s = HAND.seed;                                       // mulberry32
+  const rand = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  for (let i = 0; i < px.length; i += 4) {
+    const on = rand() < (px[i] / 255) * HAND.maxDensity;
+    px[i] = px[i + 1] = px[i + 2] = 255; px[i + 3] = on ? 255 : 0;
+  }
+  g.putImageData(img, 0, 0);
+}
+
 function layout() {
   const vw = window.innerWidth, vh = window.innerHeight;
   const f = featuredBox.getBoundingClientRect();
   const c = cameraBox.getBoundingClientRect();
   setLayout(Math.min(0.5, f.left / 2 / vw), Math.min(0.5, c.top / 2 / vh));
-  // big hand: a solid 1 px line on screen
-  // (it's 90% of the video height; the viewBox height is in drawing units)
-  const px = bigHand.viewBox.baseVal.height / Math.max(1, c.height * 0.9);   // drawing units per screen pixel
-  bigHand.style.strokeWidth = px.toFixed(3);
+  drawBigHand(c);
   placeNotes();
   const dpr = window.devicePixelRatio;
   featuredCanvas.width = Math.round(f.width * dpr);

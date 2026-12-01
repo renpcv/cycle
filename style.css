@@ -95,12 +95,9 @@ body { font: 12px/1.45 ui-monospace, SFMono-Regular, Consolas, "Liberation Mono"
 }
 #camera .overlay { position: absolute; inset: 0; width: 100%; height: 100%; }
 
-/* large hand over the video (under the hand-tracking overlay), almost its full height */
-#big-hand {
-  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-  height: 90%; aspect-ratio: 87.4 / 101; pointer-events: none;   /* the hand's viewBox proportions */
-  fill: none; stroke: #fff; stroke-linecap: butt; stroke-linejoin: round;   /* solid 1 px line, width set in main.js */
-}
+/* large hand over the video (under the hand-tracking overlay), almost its full height;
+   main.js sizes and places it on whole pixels so every dot is one crisp pixel */
+#big-hand { position: absolute; pointer-events: none; image-rendering: pixelated; }
 #big-hand[hidden] { display: none; }
 
 /* cursor hides after 5 s without moving (main.js) */

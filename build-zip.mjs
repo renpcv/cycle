@@ -14,7 +14,8 @@ const OUT = 'cycle-source.zip';
 const TOP = 'cycle-source/';
 
 const IMAGE = /\.(jpe?g|png|gif|webp|avif|bmp)$/i;
-const page = ['index.html', 'style.css', ...fs.readdirSync(path.join(root, 'js')).filter((f) => f.endsWith('.js')).map((f) => 'js/' + f)];
+const page = ['index.html', 'style.css', ...fs.readdirSync(path.join(root, 'js')).filter((f) => f.endsWith('.js')).map((f) => 'js/' + f),
+  ...fs.readdirSync(path.join(root, 'assets')).map((f) => 'assets/' + f)];
 const images = fs.readdirSync(path.join(root, 'images')).filter((f) => IMAGE.test(f)).sort().map((f) => 'images/' + f);
 
 const entries = [
