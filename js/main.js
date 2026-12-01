@@ -282,7 +282,9 @@ function showBigHand() {
   g.drawImage(handDots, 0, 0);
   for (const [x, y] of markers.list) {
     const x0 = Math.floor(x - a - handAt.x), y0 = Math.floor(y - a - handAt.y);
-    g.clearRect(x0, y0, Math.ceil(x + a - handAt.x) - x0, Math.ceil(y + a - handAt.y) - y0);
+    const w = Math.ceil(x + a - handAt.x) - x0, h = Math.ceil(y + a - handAt.y) - y0;
+    g.clearRect(x0, y0 + 1, w, h - 2);                    // two overlapping rects: the window with a
+    g.clearRect(x0 + 1, y0, w - 2, h);                    // 1 px notch left in each corner
   }
 }
 
