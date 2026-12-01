@@ -21,6 +21,13 @@ body { font: 12px/1.45 ui-monospace, SFMono-Regular, Consolas, "Liberation Mono"
 }
 #featured canvas { width: 100%; height: 100%; display: block; }
 
+/* "No images loaded" crawling across a black bar over the placeholder (main.js sets its place and speed) */
+#no-images { position: absolute; background: var(--bg); overflow: hidden; padding: 3px 0; white-space: pre; color: var(--muted); }
+#no-images[hidden] { display: none; }
+#no-images .crawl { display: flex; width: max-content; animation: crawl var(--crawl-time, 20s) linear infinite; }
+@keyframes crawl { to { transform: translateX(-50%); } }   /* two identical halves, so the loop is seamless */
+@media (prefers-reduced-motion: reduce) { #no-images .crawl { animation: none; } }
+
 /* Title + extra info under the featured image; main.js lines it up with the drawn image */
 #caption { position: absolute; display: flex; flex-direction: column; gap: 4px; }
 #caption[hidden] { display: none; }
