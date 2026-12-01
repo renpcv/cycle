@@ -3,7 +3,7 @@
 import { PARAMS, values, ui, clampSet, initKeyboard, updateKeyboard } from './params.js';
 import { initImages, useLocalFiles, useArenaChannel, arenaChannelSlug } from './images.js';
 import { initWheel, setItems, setLayout, featuredIndex, snapSpin, cardCount, render } from './wheel.js';
-import { hand, GESTURE, initHands, startCamera } from './hands.js';
+import { hand, GESTURE, initHands, startCamera, overlayMask } from './hands.js';
 import { isSheet, readSheet, findFilenameColumn, columnNames, chooseColumns, notice, buildCaptions, imageKey } from './captions.js';
 
 const $ = (sel) => document.querySelector(sel);
@@ -236,6 +236,7 @@ function drawBigHand(c) {
   const h = Math.round(c.height * HAND.height), w = Math.round(h * handMap.naturalWidth / handMap.naturalHeight);
   Object.assign(bigHand.style, { width: w + 'px', height: h + 'px',
     left: Math.round((c.width - w) / 2) + 'px', top: Math.round((c.height - h) / 2) + 'px' });
+  overlayMask.x = Math.round((c.width - w) / 2); overlayMask.y = Math.round((c.height - h) / 2);
   if (bigHand.width === w && bigHand.height === h) return;
   bigHand.width = w; bigHand.height = h;
   const g = bigHand.getContext('2d');
@@ -265,6 +266,15 @@ function drawBigHand(c) {
     const rand = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
     for (let i = 0; i < d.length; i++) on[i] = rand() < d[i] ? 1 : 0;
   }
+  // mask that turns the hand-tracking overlay black under the hand: solid where the hand is densest,
+  // breaking into speckle where it fades (its own dots, at the map's full density)
+  const mask = overlayMask.canvas || (overlayMask.canvas = document.createElement('canvas'));
+  mask.width = w; mask.height = h;
+  const mImg = new ImageData(w, h), mpx = mImg.data;
+  let ms = HAND.seed + 1;
+  const mrand = () => { ms = (ms + 0x6D2B79F5) | 0; let t = Math.imul(ms ^ (ms >>> 15), 1 | ms); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  for (let i = 0; i < on.length; i++) mpx[i * 4 + 3] = mrand() < px[i * 4] / 255 ? 255 : 0;   // black, opaque
+  mask.getContext('2d').putImageData(mImg, 0, 0);
   for (let i = 0; i < on.length; i++) { px[i * 4] = px[i * 4 + 1] = px[i * 4 + 2] = 255; px[i * 4 + 3] = on[i] ? 255 : 0; }
   g.putImageData(img, 0, 0);
 }
@@ -341,6 +351,7 @@ function frame(now) {
   gestureHelp.style.opacity = gMode ? fade : 1;
   // large hand over the video once the camera runs: white while locked, black while unlocked (an SVG: set the attribute)
   bigHand.toggleAttribute('hidden', !video.srcObject || !hand.locked);   // only while locked
+  overlayMask.on = !bigHand.hidden;                                       // overlay turns black under it
   if (helpNote.hidden === hand.hold > 1) {
     helpNote.hidden = !(hand.hold > 1);
     placeNotes();

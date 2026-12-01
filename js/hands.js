@@ -167,6 +167,9 @@ function updateGesture(now, lm, palmScore) {
 // 1px square outlines, thumb + index tips filled (X while touching), every marker an X while locked.
 // Sizes are screen pixels; k converts to canvas pixels since the canvas is scaled down to fit.
 const FILLED = [4, 8];
+// Where the overlay passes under the big hand it turns black (main.js fills this in):
+// canvas is opaque wherever the overlay should be black; x, y are its CSS-pixel offset in the camera view.
+export const overlayMask = { canvas: null, x: 0, y: 0, on: false };
 function drawOverlay() {
   const W = overlay.width, H = overlay.height;
   ctx.clearRect(0, 0, W, H);
@@ -200,5 +203,11 @@ function drawOverlay() {
     else if (!hand.touching) ctx.fillRect(x - s, y - s, 2 * s, 2 * s);
     else cross(x, y);
   });
+  if (overlayMask.on && overlayMask.canvas) {
+    ctx.globalCompositeOperation = 'source-atop';      // recolour only what's already drawn
+    ctx.imageSmoothingEnabled = false;
+    const m = overlayMask.canvas;
+    ctx.drawImage(m, overlayMask.x * k, overlayMask.y * k, m.width * k, m.height * k);
+  }
   ctx.restore();
 }
