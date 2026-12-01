@@ -343,7 +343,7 @@ function frame(now) {
   drawFeatured(featuredIndex(values));
   // contextual message over the video: what to do next
   const message = hand.locked ? (hand.hold > 0 ? 'Show open palm · Hold to unlock' : 'Show open palm')
-    : 'Twist = Rotate\nBring closer = Slow\nTouch = Stop';
+    : 'Twist = Rotate\nCloser together = Slow\nTouch = Stop';
   cm.hidden = !video.srcObject;
   if (cm.dataset.message !== message) {
     cm.dataset.message = message;
