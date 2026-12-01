@@ -227,7 +227,8 @@ window.addEventListener('keydown', (e) => {
 // pattern 'random': scattered dots (same seed every time, so they don't shimmer on resize);
 // pattern 'even': evenly spaced dots (Floyd-Steinberg error diffusion).
 // density = map ** gamma * maxDensity: a higher gamma thins the mid-tones, for more contrast.
-const HAND = { src: 'assets/hand-density.png', height: 0.9, pattern: 'random', maxDensity: 0.5, gamma: 1, seed: 1014 };
+const HAND = { src: 'assets/hand-density.png', height: 0.9, pattern: 'random', maxDensity: 0.5, gamma: 1, seed: 1014,
+  windowMargin: 2 };   // px of clear video around each hand-tracking marker
 const handMap = new Image();
 handMap.onload = () => drawBigHand(cameraBox.getBoundingClientRect());
 handMap.src = HAND.src;
@@ -275,7 +276,7 @@ function drawBigHand(c) {
 function showBigHand() {
   if (handAt.shown === markers.version || !handDots.width) return;
   handAt.shown = markers.version;
-  const g = bigHand.getContext('2d'), a = markers.half;
+  const g = bigHand.getContext('2d'), a = markers.half + HAND.windowMargin;
   g.clearRect(0, 0, bigHand.width, bigHand.height);
   g.drawImage(handDots, 0, 0);
   for (const [x, y] of markers.list) {
