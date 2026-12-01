@@ -21,8 +21,8 @@ body { font: 12px/1.45 ui-monospace, SFMono-Regular, Consolas, "Liberation Mono"
 }
 #featured canvas { width: 100%; height: 100%; display: block; }
 
-/* "No images loaded" crawling across a black bar over the placeholder (main.js sets its place and speed) */
-#no-images { position: absolute; background: var(--bg); overflow: hidden; padding: 3px 0; white-space: pre; color: var(--muted); }
+/* "No images loaded" crawling across a white bar over the placeholder (main.js sets its place and speed) */
+#no-images { position: absolute; background: #fff; overflow: hidden; padding: 3px 0; white-space: pre; color: #000; }
 #no-images[hidden] { display: none; }
 #no-images .crawl { display: flex; width: max-content; animation: crawl var(--crawl-time, 20s) linear infinite; }
 @keyframes crawl { to { transform: translateX(-50%); } }   /* two identical halves, so the loop is seamless */
