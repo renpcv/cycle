@@ -53,8 +53,7 @@ WHAT'S THE SAME IN BOTH
 USING THE PAGE
 --------------
 Keyboard: 0-9 pick a setting (0: step image by image), left/right arrows adjust it (Shift for bigger
-steps), R resets it, H hides or shows the settings, G hides or shows the
-gesture hints next to the video.
+steps), R resets it, H hides or shows the settings.
 
 Hands (click "Start camera" first):
 - Gestures start locked. Show an open palm for 3 seconds to unlock (and again to lock).
@@ -62,8 +61,8 @@ Hands (click "Start camera" first):
 - Hold thumb and index finger wide apart and twist like a big dial to turn the wheel.
 - Bring them closer for finer movement. Touch them to pause. This also allows
   you to reposition your hand and keep turning.
-- Hold an open palm for over 5 seconds to show all gesture controls
-  next to the video.
+- A short message in the corner of the video says what to do next.
+  "Show gesture controls" (top left) lists all the gestures.
 
 
 CHANGING IT
@@ -78,4 +77,3 @@ Edit a file, then reload the page.
 - js/captions.js     spreadsheet captions
 - js/main.js         ties it all together
 
-Hand icon: Lucide (lucide.dev), ISC licence.

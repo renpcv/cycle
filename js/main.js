@@ -15,10 +15,7 @@ const video = $('#camera video');
 const startBtn = $('#start-camera');
 const hud = $('#hud pre');
 const status = $('#status');
-const cameraNotes = $('#camera-notes');
-const gestureHelp = $('#gesture-help');
-const helpNote = $('#help-note');
-const gNote = $('#g-note');
+const cm = $('#cm');
 const bigHand = $('#big-hand');
 
 // hide the mouse cursor after 5 s without moving; any movement brings it back
@@ -87,9 +84,11 @@ async function useFolder(files) {
 }
 
 // instructions open under their link; the link toggles them, "hide" at the end closes them
-const help = $('#help');
-$('#show-help').addEventListener('click', () => { help.hidden = !help.hidden; });
-$('#hide-help').addEventListener('click', () => { help.hidden = true; });
+// (same for the gesture controls)
+for (const [show, panel, hide] of [['#show-help', '#help', '#hide-help'], ['#show-gestures', '#gestures', '#hide-gestures']]) {
+  $(show).addEventListener('click', () => { $(panel).hidden = !$(panel).hidden; });
+  $(hide).addEventListener('click', () => { $(panel).hidden = true; });
+}
 
 const folderInput = $('#folder-input');
 const folderButton = $('#choose-folder');
@@ -167,7 +166,7 @@ navigator.permissions?.query({ name: 'camera' }).then((p) => { if (p.state === '
 
 // ---------- keyboard + HUD ----------
 initKeyboard({
-  onToggleHud: (visible) => { document.body.classList.toggle('hud-hidden', !visible); placeNotes(); },
+  onToggleHud: (visible) => { document.body.classList.toggle('hud-hidden', !visible); },
   onSnap: (steps) => { values.spin = snapSpin(values, steps); },   // key 0: move image by image
 });
 
@@ -188,40 +187,11 @@ function drawHud() {
 }
 
 // ---------- layout: wheel sits left of the featured image, above the camera view ----------
-// hand notes: right of the video, lined up with its top; moved up only as far as needed
-// to keep the opened gesture instructions on screen
-function placeNotes() {
-  const c = cameraBox.getBoundingClientRect();
-  const left = c.right + 20;
-  // "Press G" line: level with the bottom of the video
-  Object.assign(gNote.style, { left: `${left}px`, top: `${c.bottom - gNote.offsetHeight}px` });
-  const gShown = gNote.offsetHeight > 0;
-  // closed: stop short of the featured image so the notes never run under it or its caption.
-  // open: everything runs in single lines on top (it's temporary), so the column stays short.
-  const room = window.innerWidth - left - 16;
-  if (gestureHelp.hidden) {
-    cameraNotes.style.width = `${Math.max(200, Math.min(560, featuredBox.getBoundingClientRect().left - 24 - left))}px`;
-    cameraNotes.style.maxWidth = '';
-  } else {
-    cameraNotes.style.width = 'max-content';
-    cameraNotes.style.maxWidth = `${room}px`;
-  }
-  gestureHelp.style.maxWidth = `${room}px`;
-  // top-aligned with the video, moved up only as far as needed to stay above the G line / screen edge
-  const floor = gShown ? c.bottom - gNote.offsetHeight - 6 : window.innerHeight - 16;
-  const top = Math.min(c.top, floor - cameraNotes.offsetHeight);
-  Object.assign(cameraNotes.style, { left: `${left}px`, top: `${Math.max(8, top)}px` });
-}
 
-// G hides or shows the hand notes and its own line (the 5-second palm instructions still appear)
+// L locks / unlocks the gesture controls
 window.addEventListener('keydown', (e) => {
   if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || document.querySelector('dialog[open]')) return;
   if ((e.key === 'l' || e.key === 'L') && !e.repeat) toggleLock();   // L: lock / unlock the gesture controls
-  if (e.key === 'g' || e.key === 'G') {
-    cameraNotes.classList.toggle('notes-hidden');
-    gNote.classList.toggle('g-hidden', cameraNotes.classList.contains('notes-hidden'));
-    placeNotes();
-  }
 });
 
 // Big hand: 1 px white dots, denser where the hand is darker in the density map (stippled, not a gradient).
@@ -294,7 +264,6 @@ function layout() {
   const c = cameraBox.getBoundingClientRect();
   setLayout(Math.min(0.5, f.left / 2 / vw), Math.min(0.5, c.top / 2 / vh));
   drawBigHand(c);
-  placeNotes();
   const dpr = window.devicePixelRatio;
   featuredCanvas.width = Math.round(f.width * dpr);
   featuredCanvas.height = Math.round(f.height * dpr);
@@ -347,18 +316,11 @@ function frame(now) {
   updateKeyboard(dt);
   render(values);
   drawFeatured(featuredIndex(values));
-  // open palm: after 1 s something starts fading in, fully shown at 5 s.
-  //   notes showing:      the 5-second note fades in, then the instructions appear at 5 s
-  //   notes hidden by G:  the instructions themselves fade in
-  const fade = Math.min(1, Math.max(0, (hand.hold - 1) / (GESTURE.helphold - 1)));
-  const gMode = cameraNotes.classList.contains('notes-hidden');
-  const showHelp = gMode ? hand.hold > 1 : hand.showHelp;
-  if (gestureHelp.hidden === showHelp) {
-    gestureHelp.hidden = !showHelp;
-    placeNotes();
-  }
-  gestureHelp.style.opacity = gMode ? fade : 1;
-  // large hand over the video once the camera runs: white while locked, black while unlocked (an SVG: set the attribute)
+  // contextual message over the video: what to do next
+  const message = hand.locked ? (hand.hold > 0 ? 'Show open palm · Hold to unlock' : 'Show open palm')
+    : 'Twist = Rotate\nBring closer = Slow\nTouch = Stop';
+  cm.hidden = !video.srcObject;
+  if (cm.textContent !== message) cm.textContent = message;
   // big hand: shown while locked. Holding the palm fades it out (or, while unlocked, back in) from fadedelay
   // to lockhold seconds; auto-lock fades it in over the same time; the L key snaps it on and off.
   const handFade = Math.max(1e-3, GESTURE.lockhold - GESTURE.fadedelay);
@@ -371,11 +333,6 @@ function frame(now) {
   bigHand.toggleAttribute('hidden', !video.srcObject || alpha <= 0);
   bigHand.style.opacity = alpha.toFixed(3);
   if (!bigHand.hidden) showBigHand();
-  if (helpNote.hidden === hand.hold > 1) {
-    helpNote.hidden = !(hand.hold > 1);
-    placeNotes();
-  }
-  helpNote.style.opacity = fade;
   if (ui.hudVisible) drawHud();
   requestAnimationFrame(frame);
 }

@@ -58,6 +58,3 @@ plus `README.txt` (from `source-readme.txt`). Rebuild it before each publish so 
 - `js/hands.js` - camera, MediaPipe, gestures and hand overlay (`gesture_execute`, overlay patch)
 - `js/main.js` - layout, featured image, HUD and the frame loop
 
-## Credits
-
-- Hand icon: [Lucide](https://lucide.dev), ISC licence.

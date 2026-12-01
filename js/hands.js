@@ -20,7 +20,6 @@ export const GESTURE = {
   direction: 1,      // set to -1 to reverse the dial
   maxstep: 45,       // ignore angle jumps bigger than this (tracking glitches)
   lockhold: 3,       // seconds of open palm to lock / unlock
-  helphold: 5,       // seconds of open palm to show the gesture instructions (while the palm stays up)
   palmscore: 0.4,    // Open_Palm score that counts as an open palm
   palmgrace: 0.4,    // seconds of dropout allowed while holding the palm
   palmstraight: 1.15, // open hand by shape: each fingertip this much further from the wrist than its middle joint
@@ -52,7 +51,7 @@ const filters = Object.fromEntries(Object.keys(JOINTS).flatMap((j) => [[j + 'x',
 
 // Live state, like the 'gesture' + 'gesture_state' CHOPs (shown in the HUD)
 // starts locked: hold an open palm to unlock the gesture controls
-export const hand = { active: false, spread: 0, angle: 0, palm: 0, palmShape: false, touching: false, engaged: false, gain: 0, locked: true, hold: 0, showHelp: false, lockedBy: 'start', lockedAt: 0 };
+export const hand = { active: false, spread: 0, angle: 0, palm: 0, palmShape: false, touching: false, engaged: false, gain: 0, locked: true, hold: 0, lockedBy: 'start', lockedAt: 0 };
 const mem = { prev: null, palmSeen: -99, fired: false, t: null, lastUse: 0 };
 
 // L key: lock / unlock directly (counts as use, so an unlock isn't auto-locked straight away)
@@ -141,8 +140,7 @@ function updateGesture(now, lm, palmScore) {
   else if (hand.touching && hand.spread > s.open) hand.touching = false;
   else if (!hand.touching && hand.spread < s.close) hand.touching = true;
 
-  // open palm: held for lockhold seconds toggles the lock; held on past helphold seconds also shows the
-  // gesture instructions, for as long as the palm stays up.
+  // open palm: held for lockhold seconds toggles the lock
   // (either MediaPipe's Open_Palm score or the hand's shape counts, since the score alone runs close to its threshold)
   if (hand.active && (hand.palm > s.palmscore || hand.palmShape)) mem.palmSeen = now;
   const held = now - mem.palmSeen < s.palmgrace;     // bridge brief recognition dropouts
@@ -153,8 +151,7 @@ function updateGesture(now, lm, palmScore) {
       if (hand.locked) { hand.lockedBy = 'palm'; hand.lockedAt = now; }
     }
     mem.lastUse = now;                                // holding the palm (incl. reading the instructions) counts as use
-    if (hand.hold >= s.helphold) hand.showHelp = true;
-  } else { hand.hold = 0; mem.fired = false; hand.showHelp = false; }
+  } else { hand.hold = 0; mem.fired = false; }
 
   hand.engaged = hand.active && !hand.locked && !held && !hand.touching;
   hand.gain = 0;

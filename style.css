@@ -52,34 +52,13 @@ body { font: 12px/1.45 ui-monospace, SFMono-Regular, Consolas, "Liberation Mono"
   width: var(--camera-width); aspect-ratio: 16 / 9;
   background: var(--bg); overflow: hidden;
 }
-/* hand notes, right of the video and lined up with its top (main.js places them),
-   with the gesture instructions opening underneath */
-#camera-notes {
-  position: fixed; display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
-  color: var(--muted); pointer-events: none; line-height: 1.3; background: var(--bg);
-  z-index: 10;   /* above the featured image and its caption, so the instructions can overlap them */
+/* contextual gesture message, over the bottom left of the video */
+#cm {
+  position: absolute; left: 10px; bottom: 9px; pointer-events: none;
+  font: 15px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: #fff; white-space: pre;
 }
-#camera-notes > div { display: flex; align-items: flex-start; gap: 6px; }
-#camera-notes.notes-hidden > div:not(#gesture-help) { display: none; }      /* G hides the note lines */
-#camera-notes > div[hidden] { display: none; }                              /* 5-second note: only while a palm is held */
-#help-note, #gesture-help { transition: opacity 0.15s linear; }             /* fade in from 1 s to 5 s of palm (main.js) */
-
-/* "Press G" line, level with the bottom of the video (main.js places it) */
-#g-note { position: fixed; color: var(--muted); pointer-events: none; line-height: 1.3; white-space: nowrap; }
-#g-note.g-hidden { display: none; }
-#camera-notes svg { flex: none; margin-top: 1px; width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-
-/* gesture instructions: open while an open palm is held for over 5 seconds */
-/* one line per instruction, reaching past the notes column (over the caption if need be);
-   wraps only if the window is too narrow (max-width set in main.js) */
-#camera-notes #gesture-help {
-  display: block; color: var(--muted); line-height: 1.3; margin-top: 2px;
-  width: max-content; background: var(--bg); padding-right: 12px;
-}
-#camera-notes.notes-hidden #gesture-help { margin-top: 0; }   /* alone: level with the top of the video */
-#camera-notes #gesture-help[hidden] { display: none; }
-#gesture-help p { margin: 0; }
-#gesture-help p:last-child { margin: 0; }
+#cm[hidden] { display: none; }
 
 #hide-hint {
   color: var(--muted); white-space: nowrap; margin-top: 18px;
@@ -135,14 +114,14 @@ button.text-link:hover:not(:disabled), a.text-link:hover { color: var(--fg); }  
 button.text-link:disabled { cursor: default; }
 
 /* Instructions: open under their link, on the page background so they stay readable over images */
-#help {
+#toolbar .panel {
   background: var(--bg); color: var(--muted); line-height: 1.55;
   width: min(420px, calc(100vw - 32px)); padding: 8px 10px 4px 0; margin: 2px 0 4px;
 }
-#help[hidden] { display: none; }
-#help p { margin: 0 0 8px; }
-#help button.text-link { padding: 0; margin-left: 0.4em; }
-body.hud-hidden #config, body.hud-hidden #g-note { display: none; }   /* H also hides the "Press G" line */
+#toolbar .panel[hidden] { display: none; }
+#toolbar .panel p { margin: 0 0 8px; }
+#toolbar .panel button.text-link { padding: 0; margin-left: 0.4em; }
+body.hud-hidden #config { display: none; }
 
 #drop-hint {
   position: fixed; inset: 0; display: none; place-items: center;

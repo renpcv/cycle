@@ -22,34 +22,17 @@
          White 1 px dots whose density follows assets/hand-density.png (a blurred hand seen through frosted glass). -->
     <canvas id="big-hand" aria-hidden="true" hidden></canvas>
     <canvas class="overlay"></canvas>
+    <!-- contextual gesture message, bottom left of the video (main.js sets the text) -->
+    <div id="cm" hidden></div>
     <button id="start-camera" type="button">Start camera</button>
   </div>
-  <!-- open hand: "hand" icon from Lucide (lucide.dev), ISC licence -->
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <symbol id="hand-icon" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></symbol>
-  </svg>
-  <div id="camera-notes">
-    <div id="camera-note"><svg aria-hidden="true"><use href="#hand-icon"/></svg>Show open palm for 3 seconds to lock/unlock</div>
-    <div id="help-note" hidden><svg aria-hidden="true"><use href="#hand-icon"/></svg>Hold open palm for over 5 seconds to show all gesture controls</div>
-    <!-- shown while an open palm is held for over 5 seconds -->
-    <div id="gesture-help" hidden>
-      <p><b>Lock/unlock:</b> show an open palm for 3 seconds. Locks again after 10 seconds without use.</p>
-      <p><b>Turn:</b> hold thumb and index finger wide apart and twist your hand like a big dial.</p>
-      <p><b>Finer movement:</b> bring thumb and finger closer together.</p>
-      <p><b>Pause:</b> touch thumb and finger together. This also allows you to reposition your hand and keep turning.</p>
-      <p>Moving your hand out of view leaves the wheel where it is.</p>
-    </div>
-  </div>
-  <!-- level with the bottom of the video -->
-  <div id="g-note">Press G to hide gesture hints</div>
-
   <!-- config UI (H hides it): settings, image sources, hint -->
   <div id="config">
     <div id="hud"><pre></pre></div>
 
     <div id="toolbar">
       <button id="show-help" class="text-link" type="button">Show instructions</button>
-      <div id="help" hidden>
+      <div id="help" class="panel" hidden>
         <p><b>Choose image folder…</b> picks a folder of images on this computer (or drop a folder onto the page).
           The images stay on your computer and are never uploaded.</p>
         <p>To add titles and information, put a spreadsheet in the folder (CSV, Excel or LibreOffice) with one column that
@@ -57,6 +40,15 @@
         <p><b>Are.na channel…</b> loads the images from a public Are.na channel. Paste the channel's link, e.g.
           are.na/your-name/your-channel. Reloading the page returns to the placeholders.
           <button id="hide-help" class="text-link" type="button">hide</button></p>
+      </div>
+      <button id="show-gestures" class="text-link" type="button">Show gesture controls</button>
+      <div id="gestures" class="panel" hidden>
+        <p><b>Lock/unlock:</b> show an open palm for 3 seconds. Locks again after 10 seconds without use.</p>
+        <p><b>Turn:</b> hold thumb and index finger wide apart and twist your hand like a big dial.</p>
+        <p><b>Finer movement:</b> bring thumb and finger closer together.</p>
+        <p><b>Pause:</b> touch thumb and finger together. This also allows you to reposition your hand and keep turning.</p>
+        <p>Moving your hand out of view leaves the wheel where it is.
+          <button id="hide-gestures" class="text-link" type="button">hide</button></p>
       </div>
       <button id="choose-folder" class="text-link muted" type="button">Choose image folder…</button>
       <input id="folder-input" type="file" webkitdirectory multiple hidden>
