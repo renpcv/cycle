@@ -98,7 +98,7 @@ body { font: 12px/1.45 ui-monospace, SFMono-Regular, Consolas, "Liberation Mono"
 /* large hand over the video (under the hand-tracking overlay), almost its full height */
 #big-hand {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-  height: 90%; aspect-ratio: 62.803 / 64.968; pointer-events: none;   /* the hand's viewBox proportions */
+  height: 90%; aspect-ratio: 40.62 / 54.185; pointer-events: none;   /* the hand's viewBox proportions */
   fill: none; stroke: #fff; stroke-linecap: butt; stroke-linejoin: round;   /* dotted 1 px line, set in main.js */
 }
 #big-hand.unlocked { stroke: #000; }
