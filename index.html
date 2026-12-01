@@ -25,8 +25,8 @@
          White 1 px dots whose density follows assets/hand-density.png (a blurred hand seen through frosted glass). -->
     <canvas id="big-hand" aria-hidden="true" hidden></canvas>
     <canvas class="overlay"></canvas>
-    <!-- contextual gesture message, bottom left of the video (main.js sets the text) -->
-    <div id="cm" hidden></div>
+    <!-- contextual gesture message, bottom left of the video (main.js draws it, with windows under the markers) -->
+    <canvas id="cm" aria-hidden="true" hidden></canvas>
     <button id="start-camera" type="button">Start camera</button>
   </div>
   <!-- config UI (H hides it): settings, image sources, hint -->

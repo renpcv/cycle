@@ -247,15 +247,50 @@ function drawBigHand(c) {
 function showBigHand() {
   if (handAt.shown === markers.version || !handDots.width) return;
   handAt.shown = markers.version;
-  const g = bigHand.getContext('2d'), a = markers.half + HAND.windowMargin;
+  const g = bigHand.getContext('2d');
   g.clearRect(0, 0, bigHand.width, bigHand.height);
   g.drawImage(handDots, 0, 0);
+  clearWindows(g, handAt.x, handAt.y);
+}
+// Clear a window under every hand-tracking marker (X or square), 1 px notch left in each corner.
+// ox, oy: where this canvas sits in the camera view, in CSS px.
+function clearWindows(g, ox, oy) {
+  const a = markers.half + HAND.windowMargin;
   for (const [x, y] of markers.list) {
-    const x0 = Math.floor(x - a - handAt.x), y0 = Math.floor(y - a - handAt.y);
-    const w = Math.ceil(x + a - handAt.x) - x0, h = Math.ceil(y + a - handAt.y) - y0;
+    const x0 = Math.floor(x - a - ox), y0 = Math.floor(y - a - oy);
+    const w = Math.ceil(x + a - ox) - x0, h = Math.ceil(y + a - oy) - y0;
     g.clearRect(x0, y0 + 1, w, h - 2);                    // two overlapping rects: the window with a
     g.clearRect(x0 + 1, y0, w - 2, h);                    // 1 px notch left in each corner
   }
+}
+
+// Contextual message, bottom left of the video: each line black on its own white highlight, in the page font.
+// Drawn on a canvas covering the video so the marker windows cut through it too.
+const CM = { left: 6, bottom: 6, padX: 5, padY: 1 };
+let cmDrawn = '';
+function drawCM(message) {
+  const r = cameraBox.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  const key = `${message}|${markers.version}|${r.width}x${r.height}|${dpr}`;
+  if (key === cmDrawn) return;
+  cmDrawn = key;
+  const W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
+  if (cm.width !== W || cm.height !== H) { cm.width = W; cm.height = H; }
+  const g = cm.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, r.width, r.height);
+  const body = getComputedStyle(document.body);
+  const lh = parseFloat(body.lineHeight) || 17, boxH = Math.round(lh + 2 * CM.padY);
+  g.font = `${body.fontSize} ${body.fontFamily}`;
+  g.textBaseline = 'middle';
+  const lines = message.split('\n');
+  let y = Math.round(r.height - CM.bottom - lines.length * boxH);
+  for (const line of lines) {
+    const w = Math.ceil(g.measureText(line).width) + 2 * CM.padX;
+    g.fillStyle = '#fff'; g.fillRect(CM.left, y, w, boxH);
+    g.fillStyle = '#000'; g.fillText(line, CM.left + CM.padX, y + boxH / 2);
+    y += boxH;
+  }
+  clearWindows(g, 0, 0);
 }
 
 function layout() {
@@ -345,10 +380,7 @@ function frame(now) {
   const message = hand.locked ? (hand.hold > 0 ? 'Show open palm · Hold to unlock' : 'Show open palm')
     : 'Twist = Rotate\nCloser together = Slow\nTouch = Stop';
   cm.hidden = !video.srcObject;
-  if (cm.dataset.message !== message) {
-    cm.dataset.message = message;
-    cm.replaceChildren(...message.split('\n').map((line) => Object.assign(document.createElement('span'), { textContent: line })));
-  }
+  if (!cm.hidden) drawCM(message);
   // big hand: shown while locked. Holding the palm fades it out (or, while unlocked, back in) from fadedelay
   // to lockhold seconds; auto-lock fades it in over the same time; the L key snaps it on and off.
   const handFade = Math.max(1e-3, GESTURE.lockhold - GESTURE.fadedelay);

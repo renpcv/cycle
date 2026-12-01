@@ -60,12 +60,8 @@ body { font: 12px/1.45 ui-monospace, SFMono-Regular, Consolas, "Liberation Mono"
   background: var(--bg); overflow: hidden;
 }
 /* contextual gesture message, over the bottom left of the video */
-#cm {
-  position: absolute; left: 6px; bottom: 6px; pointer-events: none;
-  display: flex; flex-direction: column; align-items: flex-start;
-  color: #000; white-space: pre;   /* page font and size, in black */
-}
-#cm span { background: #fff; padding: 1px 5px; }   /* each line highlighted in white, only as long as its text */
+/* drawn by main.js: page font and size, black on a white highlight per line, cleared under the markers */
+#cm { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 #cm[hidden] { display: none; }
 
 #hide-hint {
