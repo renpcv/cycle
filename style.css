@@ -55,8 +55,7 @@ body { font: 12px/1.45 ui-monospace, SFMono-Regular, Consolas, "Liberation Mono"
 /* contextual gesture message, over the bottom left of the video */
 #cm {
   position: absolute; left: 10px; bottom: 9px; pointer-events: none;
-  font: 15px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  color: #fff; white-space: pre;
+  color: #fff; white-space: pre;   /* page font and size, in white */
 }
 #cm[hidden] { display: none; }
 
