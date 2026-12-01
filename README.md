@@ -34,7 +34,7 @@ Needs an internet connection: Three.js and the MediaPipe model load from public 
 | H | hide/show the HUD and buttons |
 | thumb + index apart, twist | turn the wheel like a big dial (spread wide for speed); a smaller gap moves it more finely |
 | thumb + index touching | clutch: twist without moving the wheel |
-| open palm held 3 s | lock / unlock hand controls (markers turn to X's) |
+| open palm held 3 s | lock / unlock hand controls (markers turn to X's); locks again after 10 s without use |
 
 Values reset to their defaults (in `js/params.js`) on every reload. Gesture settings are at the top of `js/hands.js` (`GESTURE`).
 

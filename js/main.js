@@ -228,10 +228,11 @@ function layout() {
   const f = featuredBox.getBoundingClientRect();
   const c = cameraBox.getBoundingClientRect();
   setLayout(Math.min(0.5, f.left / 2 / vw), Math.min(0.5, c.top / 2 / vh));
-  // big hand: a solid 1 px line on screen
+  // big hand: 1 px dots with 2 px gaps on screen, like the hand-tracking overlay
   // (it's 90% of the video height; the viewBox height is in drawing units)
   const px = bigHand.viewBox.baseVal.height / Math.max(1, c.height * 0.9);   // drawing units per screen pixel
   bigHand.style.strokeWidth = px.toFixed(3);
+  bigHand.style.strokeDasharray = `${px.toFixed(3)} ${(2 * px).toFixed(3)}`;
   placeNotes();
   const dpr = window.devicePixelRatio;
   featuredCanvas.width = Math.round(f.width * dpr);
@@ -297,8 +298,7 @@ function frame(now) {
   }
   gestureHelp.style.opacity = gMode ? fade : 1;
   // large hand over the video once the camera runs: white while locked, black while unlocked (an SVG: set the attribute)
-  bigHand.toggleAttribute('hidden', !video.srcObject);
-  bigHand.classList.toggle('unlocked', !hand.locked);
+  bigHand.toggleAttribute('hidden', !video.srcObject || !hand.locked);   // only while locked
   if (helpNote.hidden === hand.hold > 1) {
     helpNote.hidden = !(hand.hold > 1);
     placeNotes();

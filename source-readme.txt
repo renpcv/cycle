@@ -58,6 +58,7 @@ gesture hints next to the video.
 
 Hands (click "Start camera" first):
 - Gestures start locked. Show an open palm for 3 seconds to unlock (and again to lock).
+  They lock again by themselves after 10 seconds without use (GESTURE.autolock in js/hands.js).
 - Hold thumb and index finger wide apart and twist like a big dial to turn the wheel.
 - Bring them closer for finer movement. Touch them to pause. This also allows
   you to reposition your hand and keep turning.
