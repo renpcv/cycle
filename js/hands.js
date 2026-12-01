@@ -25,6 +25,7 @@ export const GESTURE = {
   palmgrace: 0.4,    // seconds of dropout allowed while holding the palm
   palmstraight: 1.15, // open hand by shape: each fingertip this much further from the wrist than its middle joint
   palmthumb: 0.55,   // ...and thumb tip at least this far from the index knuckle (x hand size)
+  fadedelay: 1,      // seconds of palm before the big hand starts to fade (waving hands don't flicker it)
   autolock: 10,      // seconds without use before the controls lock again (people walk away)
   usedeg: 0.3,       // degrees of turn per frame that count as use (smaller is tracking jitter)
 };
@@ -51,13 +52,14 @@ const filters = Object.fromEntries(Object.keys(JOINTS).flatMap((j) => [[j + 'x',
 
 // Live state, like the 'gesture' + 'gesture_state' CHOPs (shown in the HUD)
 // starts locked: hold an open palm to unlock the gesture controls
-export const hand = { active: false, spread: 0, angle: 0, palm: 0, palmShape: false, touching: false, engaged: false, gain: 0, locked: true, hold: 0, showHelp: false };
+export const hand = { active: false, spread: 0, angle: 0, palm: 0, palmShape: false, touching: false, engaged: false, gain: 0, locked: true, hold: 0, showHelp: false, lockedBy: 'start', lockedAt: 0 };
 const mem = { prev: null, palmSeen: -99, fired: false, t: null, lastUse: 0 };
 
 // L key: lock / unlock directly (counts as use, so an unlock isn't auto-locked straight away)
 export function toggleLock() {
   hand.locked = !hand.locked;
   mem.lastUse = performance.now() / 1000;
+  if (hand.locked) { hand.lockedBy = 'key'; hand.lockedAt = mem.lastUse; }
 }
 
 let recognizer = null, video = null, overlay = null, ctx = null, onSpin = () => {}, landmarks = null;
@@ -146,7 +148,10 @@ function updateGesture(now, lm, palmScore) {
   const held = now - mem.palmSeen < s.palmgrace;     // bridge brief recognition dropouts
   if (held) {
     hand.hold += dt;                                  // seconds the palm has been up
-    if (!mem.fired && hand.hold >= s.lockhold) { hand.locked = !hand.locked; mem.fired = true; }
+    if (!mem.fired && hand.hold >= s.lockhold) {
+      hand.locked = !hand.locked; mem.fired = true;
+      if (hand.locked) { hand.lockedBy = 'palm'; hand.lockedAt = now; }
+    }
     mem.lastUse = now;                                // holding the palm (incl. reading the instructions) counts as use
     if (hand.hold >= s.helphold) hand.showHelp = true;
   } else { hand.hold = 0; mem.fired = false; hand.showHelp = false; }
@@ -166,7 +171,7 @@ function updateGesture(now, lm, palmScore) {
   if (hand.active && hand.touching) mem.lastUse = now;   // pausing to reposition the hand
 
   // auto-lock: unlocked but unused for autolock seconds (hand gone, or just left in view)
-  if (!hand.locked && now - mem.lastUse > s.autolock) hand.locked = true;
+  if (!hand.locked && now - mem.lastUse > s.autolock) { hand.locked = true; hand.lockedBy = 'auto'; hand.lockedAt = now; }
 }
 
 // The hand overlay from the patched MediaPipe page: dotted 1px lines that stop short of each joint,
