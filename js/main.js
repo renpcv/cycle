@@ -345,7 +345,10 @@ function frame(now) {
   const message = hand.locked ? (hand.hold > 0 ? 'Show open palm · Hold to unlock' : 'Show open palm')
     : 'Twist = Rotate\nBring closer = Slow\nTouch = Stop';
   cm.hidden = !video.srcObject;
-  if (cm.textContent !== message) cm.textContent = message;
+  if (cm.dataset.message !== message) {
+    cm.dataset.message = message;
+    cm.replaceChildren(...message.split('\n').map((line) => Object.assign(document.createElement('span'), { textContent: line })));
+  }
   // big hand: shown while locked. Holding the palm fades it out (or, while unlocked, back in) from fadedelay
   // to lockhold seconds; auto-lock fades it in over the same time; the L key snaps it on and off.
   const handFade = Math.max(1e-3, GESTURE.lockhold - GESTURE.fadedelay);
