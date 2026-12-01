@@ -227,7 +227,7 @@ window.addEventListener('keydown', (e) => {
 // pattern 'random': scattered dots (same seed every time, so they don't shimmer on resize);
 // pattern 'even': evenly spaced dots (Floyd-Steinberg error diffusion).
 // density = map ** gamma * maxDensity: a higher gamma thins the mid-tones, for more contrast.
-const HAND = { src: 'assets/hand-density.png', height: 0.9, pattern: 'random', maxDensity: 0.7, gamma: 2.2, seed: 1014 };
+const HAND = { src: 'assets/hand-density.png', height: 0.9, pattern: 'random', maxDensity: 0.5, gamma: 1, seed: 1014 };
 const handMap = new Image();
 handMap.onload = () => drawBigHand(cameraBox.getBoundingClientRect());
 handMap.src = HAND.src;
