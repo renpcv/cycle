@@ -60,5 +60,4 @@ plus `README.txt` (from `source-readme.txt`). Rebuild it before each publish so 
 
 ## Credits
 
-- Small hand icon: [Lucide](https://lucide.dev), ISC licence.
-- Large hand over the video: "Raised hand" from [OpenMoji](https://openmoji.org), the open-source emoji and icon project, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) (cropped, mirrored and drawn as a dotted line).
+- Hand icon: [Lucide](https://lucide.dev), ISC licence.
