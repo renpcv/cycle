@@ -167,14 +167,16 @@ function updateGesture(now, lm, palmScore) {
 // 1px square outlines, thumb + index tips filled (X while touching), every marker an X while locked.
 // Sizes are screen pixels; k converts to canvas pixels since the canvas is scaled down to fit.
 const FILLED = [4, 8];
-// Where the overlay passes under the big hand it turns black (main.js fills this in):
-// canvas is opaque wherever the overlay should be black; x, y are its CSS-pixel offset in the camera view.
-export const overlayMask = { canvas: null, x: 0, y: 0, on: false };
+// Marker centres in CSS pixels within the camera view, and each marker's half-size including its 1px line,
+// so main.js can clear the big hand's dots under every X and square (little windows to the video).
+export const markers = { list: [], half: 4.5, version: 0 };
 function drawOverlay() {
   const W = overlay.width, H = overlay.height;
   ctx.clearRect(0, 0, W, H);
-  if (!landmarks) return;
+  markers.version++;
+  if (!landmarks) { markers.list = []; return; }
   const k = W / (overlay.getBoundingClientRect().width || W);
+  markers.list = landmarks.map((q) => [(1 - q.x) * W / k, q.y * H / k]);
   const s = 4 * k, gap = 5 * k;
   const P = (q) => [(1 - q.x) * W, q.y * H];   // mirrored, to match the mirrored video
   ctx.save();
@@ -203,11 +205,5 @@ function drawOverlay() {
     else if (!hand.touching) ctx.fillRect(x - s, y - s, 2 * s, 2 * s);
     else cross(x, y);
   });
-  if (overlayMask.on && overlayMask.canvas) {
-    ctx.globalCompositeOperation = 'source-atop';      // recolour only what's already drawn
-    ctx.imageSmoothingEnabled = false;
-    const m = overlayMask.canvas;
-    ctx.drawImage(m, overlayMask.x * k, overlayMask.y * k, m.width * k, m.height * k);
-  }
   ctx.restore();
 }
