@@ -57,3 +57,8 @@ plus `README.txt` (from `source-readme.txt`). Rebuild it before each publish so 
 - `js/wheel.js` - the 3D wheel and featured-card maths (Pattern CHOPs, camera rig, `focus`/`featured`)
 - `js/hands.js` - camera, MediaPipe, gestures and hand overlay (`gesture_execute`, overlay patch)
 - `js/main.js` - layout, featured image, HUD and the frame loop
+
+## Credits
+
+- Small hand icon: [Lucide](https://lucide.dev), ISC licence.
+- Large hand over the video: "Raised hand with fingers splayed" from [OpenMoji](https://openmoji.org), the open-source emoji and icon project, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) (cropped, mirrored and drawn as a dotted line).

@@ -229,8 +229,8 @@ function layout() {
   const c = cameraBox.getBoundingClientRect();
   setLayout(Math.min(0.5, f.left / 2 / vw), Math.min(0.5, c.top / 2 / vh));
   // big hand: 1 px dots with 2 px gaps on screen, like the hand-tracking overlay
-  // (it's 90% of the video height; the outline is drawn 100 units tall)
-  const px = 100 / Math.max(1, c.height * 0.9);   // drawing units per screen pixel
+  // (it's 90% of the video height; the viewBox height is in drawing units)
+  const px = bigHand.viewBox.baseVal.height / Math.max(1, c.height * 0.9);   // drawing units per screen pixel
   bigHand.style.strokeWidth = px.toFixed(3);
   bigHand.style.strokeDasharray = `${px.toFixed(3)} ${(2 * px).toFixed(3)}`;
   placeNotes();

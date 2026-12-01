@@ -77,4 +77,7 @@ Edit a file, then reload the page.
 - js/captions.js     spreadsheet captions
 - js/main.js         ties it all together
 
-Hand icon: Lucide (lucide.dev), ISC licence.
+Small hand icon: Lucide (lucide.dev), ISC licence.
+Large hand over the video: "Raised hand with fingers splayed" from OpenMoji,
+the open-source emoji and icon project (openmoji.org), CC BY-SA 4.0
+(cropped, mirrored and drawn as a dotted line).
