@@ -18,6 +18,8 @@
 
   <div id="camera">
     <video playsinline muted></video>
+    <!-- large hand over the video, inviting people to come closer: white while locked, black while unlocked -->
+    <svg id="big-hand" aria-hidden="true" hidden><use href="#hand-icon"/></svg>
     <canvas class="overlay"></canvas>
     <button id="start-camera" type="button">Start camera</button>
   </div>

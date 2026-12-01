@@ -19,6 +19,17 @@ const cameraNotes = $('#camera-notes');
 const gestureHelp = $('#gesture-help');
 const helpNote = $('#help-note');
 const gNote = $('#g-note');
+const bigHand = $('#big-hand');
+
+// hide the mouse cursor after 5 s without moving; any movement brings it back
+let cursorTimer = 0;
+function wakeCursor() {
+  document.body.classList.remove('cursor-idle');
+  clearTimeout(cursorTimer);
+  cursorTimer = setTimeout(() => document.body.classList.add('cursor-idle'), 5000);
+}
+['mousemove', 'mousedown', 'wheel'].forEach((type) => window.addEventListener(type, wakeCursor, { passive: true }));
+wakeCursor();
 
 let items = [];
 let shownIndex = -2;     // featured image currently drawn
@@ -217,6 +228,8 @@ function layout() {
   const f = featuredBox.getBoundingClientRect();
   const c = cameraBox.getBoundingClientRect();
   setLayout(Math.min(0.5, f.left / 2 / vw), Math.min(0.5, c.top / 2 / vh));
+  // big hand: a 3 px line at its drawn size (it's 90% of the video height; the icon is drawn on a 24-unit grid)
+  bigHand.style.strokeWidth = (3 * 24 / Math.max(1, c.height * 0.9)).toFixed(3);
   placeNotes();
   const dpr = window.devicePixelRatio;
   featuredCanvas.width = Math.round(f.width * dpr);
@@ -281,6 +294,9 @@ function frame(now) {
     placeNotes();
   }
   gestureHelp.style.opacity = gMode ? fade : 1;
+  // large hand over the video once the camera runs: white while locked, black while unlocked (an SVG: set the attribute)
+  bigHand.toggleAttribute('hidden', !video.srcObject);
+  bigHand.classList.toggle('unlocked', !hand.locked);
   if (helpNote.hidden === hand.hold > 1) {
     helpNote.hidden = !(hand.hold > 1);
     placeNotes();
