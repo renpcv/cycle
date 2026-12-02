@@ -336,7 +336,7 @@ function frame(now) {
   render(values);
   drawFeatured(featuredIndex(values));
   // contextual message over the video: what to do next
-  const message = hand.flip >= GESTURE.flipdelay ? ':('   // easter egg: a middle finger at the camera
+  const message = !hand.locked && hand.flip >= GESTURE.flipdelay ? ':('   // easter egg: a middle finger at the camera, once unlocked
     : hand.locked ? (hand.hold > 0 ? 'Show open palm · Hold to unlock' : 'Show open palm')
     : 'Twist = Rotate\nCloser together = Slow\nTouch = Stop';
   cm.hidden = !video.srcObject;
