@@ -265,7 +265,7 @@ function clearWindows(g, ox, oy) {
 // Contextual message, bottom left of the video: each line black on its own white highlight, in the page font.
 // Drawn on a canvas under the hand-tracking overlay; a matching black mask (overlayMask) makes the
 // overlay's lines and markers turn black wherever they pass over a highlight.
-const CM = { left: 6, bottom: 6, padX: 5, padY: 1 };
+const CM = { left: 0, bottom: 0, padX: 5, padY: 1 };   // flush with the bottom-left corner of the video
 const cmMask = document.createElement('canvas');
 let cmDrawn = '';
 function drawCM(message) {
@@ -283,7 +283,7 @@ function drawCM(message) {
   g.font = `${body.fontSize} ${body.fontFamily}`;
   g.textBaseline = 'middle';
   const lines = message.split('\n');
-  let y = Math.round(r.height - CM.bottom - lines.length * boxH);
+  let y = H / dpr - CM.bottom - lines.length * boxH;      // from the canvas's own bottom edge, so the last line touches it
   for (const line of lines) {
     const w = Math.ceil(g.measureText(line).width) + 2 * CM.padX;
     g.fillStyle = '#fff'; g.fillRect(CM.left, y, w, boxH);
