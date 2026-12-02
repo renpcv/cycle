@@ -262,7 +262,10 @@ function clearWindows(g, ox, oy) {
   }
 }
 
-// Contextual message, top left of the video: each line white on its own black bar, in the page font.
+// Contextual message, just above the video's top-left corner: each line white on its own black bar, in the page font.
+function placeCM(c) {   // bottom edge on the video's top edge, left edges aligned
+  Object.assign(cm.style, { left: `${c.left}px`, bottom: `${window.innerHeight - c.top}px` });
+}
 function drawCM(message) {
   if (cm.dataset.message === message) return;
   cm.dataset.message = message;
@@ -275,6 +278,7 @@ function layout() {
   const c = cameraBox.getBoundingClientRect();
   setLayout(Math.min(0.5, f.left / 2 / vw), Math.min(0.5, c.top / 2 / vh));
   drawBigHand(c);
+  placeCM(c);
   const dpr = window.devicePixelRatio;
   featuredCanvas.width = Math.round(f.width * dpr);
   featuredCanvas.height = Math.round(f.height * dpr);
