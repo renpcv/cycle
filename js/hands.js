@@ -28,6 +28,8 @@ export const GESTURE = {
   autolock: 6,       // seconds without use before the controls lock again (people walk away)
   usedeg: 0.3,       // degrees of turn per frame that count as use (smaller is tracking jitter)
   usesteady: 1,      // seconds a hand must stay in view before it counts as use (in a crowd, passers-by flicker in and out)
+  spinsteady: 0.5,   // ...and before it can turn the wheel (so those flickers don't bump it back and forth)
+  seengrace: 0.15,   // seconds of tracking dropout that don't count as the hand leaving
 };
 
 // One Euro filter (same as TD's Filter CHOP 'oneeuro': cutoff 1, speed coefficient 2, slope cutoff 1)
@@ -53,7 +55,7 @@ const filters = Object.fromEntries(Object.keys(JOINTS).flatMap((j) => [[j + 'x',
 // Live state, like the 'gesture' + 'gesture_state' CHOPs (shown in the HUD)
 // starts locked: hold an open palm to unlock the gesture controls
 export const hand = { active: false, spread: 0, angle: 0, palm: 0, palmShape: false, touching: false, engaged: false, gain: 0, locked: true, hold: 0, lockedBy: 'start', lockedAt: 0 };
-const mem = { prev: null, palmSeen: -99, release: false, t: null, lastUse: 0, seen: 0 };
+const mem = { prev: null, palmSeen: -99, release: false, t: null, lastUse: 0, seen: 0, gone: 0 };
 
 // L key: lock / unlock directly (counts as use, so an unlock isn't auto-locked straight away)
 export function toggleLock() {
@@ -136,8 +138,10 @@ function updateGesture(now, lm, palmScore) {
     hand.palmShape = false;
   }
 
-  // seconds the hand has been in view without a break; brief flickers never reach usesteady
-  mem.seen = hand.active ? mem.seen + dt : 0;
+  // seconds the hand has been in view without a break (bridging a dropout of a few frames);
+  // brief flickers never reach spinsteady / usesteady
+  mem.gone = hand.active ? 0 : mem.gone + dt;
+  if (hand.active) mem.seen += dt; else if (mem.gone > s.seengrace) mem.seen = 0;
   const steady = mem.seen >= s.usesteady;
 
   // touching (clutch), with a gap between the close and open thresholds so it can't flicker
@@ -156,7 +160,7 @@ function updateGesture(now, lm, palmScore) {
     if (hand.hold >= s.lockhold) { hand.locked = false; hand.hold = 0; mem.lastUse = now; }
   } else hand.hold = 0;
 
-  hand.engaged = hand.active && !hand.locked && !hand.touching;
+  hand.engaged = hand.active && !hand.locked && !hand.touching && mem.seen >= s.spinsteady;
   hand.gain = 0;
   if (hand.engaged && mem.prev !== null) {
     const d = ((hand.angle - mem.prev + 540) % 360) - 180;     // change since last frame, wrapped to +-180

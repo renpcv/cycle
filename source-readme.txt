@@ -60,6 +60,8 @@ Hands (click "Start camera" first):
   They lock again by themselves after 6 seconds without use (GESTURE.autolock in js/hands.js);
   a hand only counts as use once it has stayed in view for a second, so passers-by flickering
   in and out of a crowded room don't keep them unlocked (GESTURE.usesteady).
+  Likewise a hand must stay in view for half a second before it can turn the wheel, so those
+  flickers don't bump it back and forth (GESTURE.spinsteady).
 - Hold thumb and index finger wide apart and twist like a big dial to turn the wheel
   (an open hand twists too).
 - Bring them closer for finer movement. Touch them to pause. This also allows
