@@ -262,32 +262,15 @@ function clearWindows(g, ox, oy) {
   }
 }
 
-// Contextual message, bottom left of the video: each line black on its own white highlight, in the page font.
-// Drawn on a canvas above the hand-tracking overlay, so it covers any markers that pass under it.
-const CM = { left: 0, bottom: 0, padX: 5, padY: 1 };   // flush with the bottom-left corner of the video
-let cmDrawn = '';
+// Contextual message, beside the video against its top-right corner: each line black on its own
+// white highlight, in the page font.
 function drawCM(message) {
-  const r = cameraBox.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
-  const key = `${message}|${r.width}x${r.height}|${dpr}`;
-  if (key === cmDrawn) return;
-  cmDrawn = key;
-  const W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
-  if (cm.width !== W || cm.height !== H) { cm.width = W; cm.height = H; }
-  const g = cm.getContext('2d');
-  g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  g.clearRect(0, 0, r.width, r.height);
-  const body = getComputedStyle(document.body);
-  const lh = parseFloat(body.lineHeight) || 17, boxH = Math.round(lh + 2 * CM.padY);
-  g.font = `${body.fontSize} ${body.fontFamily}`;
-  g.textBaseline = 'middle';
-  const lines = message.split('\n');
-  let y = H / dpr - CM.bottom - lines.length * boxH;      // from the canvas's own bottom edge, so the last line touches it
-  for (const line of lines) {
-    const w = Math.ceil(g.measureText(line).width) + 2 * CM.padX;
-    g.fillStyle = '#fff'; g.fillRect(CM.left, y, w, boxH);
-    g.fillStyle = '#000'; g.fillText(line, CM.left + CM.padX, y + boxH / 2);
-    y += boxH;
-  }
+  if (cm.dataset.message === message) return;
+  cm.dataset.message = message;
+  cm.replaceChildren(...message.split('\n').map((line) => Object.assign(document.createElement('span'), { textContent: line })));
+}
+function placeCM(c) {
+  Object.assign(cm.style, { left: `${c.right}px`, top: `${c.top}px` });
 }
 
 function layout() {
@@ -296,6 +279,7 @@ function layout() {
   const c = cameraBox.getBoundingClientRect();
   setLayout(Math.min(0.5, f.left / 2 / vw), Math.min(0.5, c.top / 2 / vh));
   drawBigHand(c);
+  placeCM(c);
   const dpr = window.devicePixelRatio;
   featuredCanvas.width = Math.round(f.width * dpr);
   featuredCanvas.height = Math.round(f.height * dpr);
