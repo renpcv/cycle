@@ -56,6 +56,8 @@ body { font: 12px/1.45 ui-monospace, SFMono-Regular, Consolas, "Liberation Mono"
    page font and size, white on a black bar per line, each only as long as its text */
 #cm { position: fixed; z-index: 5; pointer-events: none; display: flex; flex-direction: column; align-items: flex-start; color: #fff; white-space: pre; }
 #cm span { background: #000; padding: 1px 5px; }
+/* last bar reaches further down, so the gap from its text to the video matches the gap between lines */
+#cm span:last-child { padding-bottom: 7px; }
 #cm[hidden] { display: none; }
 
 #hide-hint {
