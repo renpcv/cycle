@@ -25,7 +25,7 @@ export const GESTURE = {
   palmstraight: 1.15, // open hand by shape: each fingertip this much further from the wrist than its middle joint
   palmthumb: 0.55,   // ...and thumb tip at least this far from the index knuckle (x hand size)
   fadedelay: 1,      // seconds of palm before the big hand starts to fade (waving hands don't flicker it)
-  autolock: 10,      // seconds without use before the controls lock again (people walk away)
+  autolock: 6,       // seconds without use before the controls lock again (people walk away)
   usedeg: 0.3,       // degrees of turn per frame that count as use (smaller is tracking jitter)
   usesteady: 1,      // seconds a hand must stay in view before it counts as use (in a crowd, passers-by flicker in and out)
 };
