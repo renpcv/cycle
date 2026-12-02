@@ -252,15 +252,13 @@ function showBigHand() {
   g.drawImage(handDots, 0, 0);
   clearWindows(g, handAt.x, handAt.y);
 }
-// Clear a window under every hand-tracking marker (X or square), 1 px notch left in each corner.
+// Clear a square window under every hand-tracking marker (X or square).
 // ox, oy: where this canvas sits in the camera view, in CSS px.
 function clearWindows(g, ox, oy) {
   const a = markers.half + HAND.windowMargin;
   for (const [x, y] of markers.list) {
     const x0 = Math.floor(x - a - ox), y0 = Math.floor(y - a - oy);
-    const w = Math.ceil(x + a - ox) - x0, h = Math.ceil(y + a - oy) - y0;
-    g.clearRect(x0, y0 + 1, w, h - 2);                    // two overlapping rects: the window with a
-    g.clearRect(x0 + 1, y0, w - 2, h);                    // 1 px notch left in each corner
+    g.clearRect(x0, y0, Math.ceil(x + a - ox) - x0, Math.ceil(y + a - oy) - y0);
   }
 }
 
