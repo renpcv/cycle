@@ -29,6 +29,7 @@ export const GESTURE = {
   usedeg: 0.3,       // degrees of turn per frame that count as use (smaller is tracking jitter)
   usesteady: 1,      // seconds a hand must stay in view before it counts as use (in a crowd, passers-by flicker in and out)
   spinsteady: 0.5,   // ...and before it can turn the wheel (so those flickers don't bump it back and forth)
+  flipdelay: 0.5,    // seconds of a raised middle finger before the message answers ':('
   seengrace: 0.15,   // seconds of tracking dropout that don't count as the hand leaving
 };
 
@@ -54,8 +55,8 @@ const filters = Object.fromEntries(Object.keys(JOINTS).flatMap((j) => [[j + 'x',
 
 // Live state, like the 'gesture' + 'gesture_state' CHOPs (shown in the HUD)
 // starts locked: hold an open palm to unlock the gesture controls
-export const hand = { active: false, spread: 0, angle: 0, palm: 0, palmShape: false, touching: false, engaged: false, gain: 0, locked: true, hold: 0, lockedBy: 'start', lockedAt: 0 };
-const mem = { prev: null, palmSeen: -99, release: false, t: null, lastUse: 0, seen: 0, gone: 0 };
+export const hand = { active: false, spread: 0, angle: 0, palm: 0, palmShape: false, touching: false, engaged: false, gain: 0, locked: true, hold: 0, flip: 0, lockedBy: 'start', lockedAt: 0 };
+const mem = { prev: null, palmSeen: -99, flipSeen: -99, release: false, t: null, lastUse: 0, seen: 0, gone: 0 };
 
 // L key: lock / unlock directly (counts as use, so an unlock isn't auto-locked straight away)
 export function toggleLock() {
@@ -112,6 +113,16 @@ function isOpenHand(lm, asp) {
   return straight && thumbOut;
 }
 
+// Middle finger up: middle finger straight and well out from the wrist, index, ring and pinky curled
+// (tip closer to the wrist than its middle joint). The thumb can be anywhere.
+function isFlippingOff(lm, asp) {
+  const d = (a, b) => Math.hypot((lm[a].x - lm[b].x) * asp, lm[a].y - lm[b].y);
+  const size = Math.max(1e-4, d(0, 9));
+  const middleUp = d(0, 12) > d(0, 10) * GESTURE.palmstraight && d(0, 12) / size > 1.4;
+  const othersCurled = [[8, 6], [16, 14], [20, 18]].every(([tip, pip]) => d(0, tip) < d(0, pip));
+  return middleUp && othersCurled;
+}
+
 // Port of gesture_execute's onFrameStart
 function updateGesture(now, lm, palmScore) {
   const s = GESTURE;
@@ -132,11 +143,15 @@ function updateGesture(now, lm, palmScore) {
     hand.spread = Math.hypot(dx, dy) / Math.max(1e-4, Math.hypot(hx, hy));
     hand.palm = palmScore;
     hand.palmShape = isOpenHand(lm, asp);
+    if (isFlippingOff(lm, asp)) mem.flipSeen = now;
   } else {
     Object.values(filters).forEach((f) => f.reset());
     hand.palm = 0;
     hand.palmShape = false;
   }
+
+  // easter egg: seconds the middle finger has been up (bridging brief dropouts like the palm)
+  hand.flip = now - mem.flipSeen < s.palmgrace ? hand.flip + dt : 0;
 
   // seconds the hand has been in view without a break (bridging a dropout of a few frames);
   // brief flickers never reach spinsteady / usesteady
