@@ -30,6 +30,10 @@ body { font: 12px/1.45 ui-monospace, SFMono-Regular, Consolas, "Liberation Mono"
 .crawler { overflow: hidden; white-space: pre; }
 .crawler .crawl { display: flex; width: max-content; animation: crawl var(--crawl-time, 20s) linear infinite; }
 @keyframes crawl { to { transform: translateX(-50%); } }   /* two identical halves, so the loop is seamless */
+/* X marker between repeats, like the hand-tracking X's: 1 px lines, as tall as the text */
+.crawler .sep { display: inline-block; width: 1em; height: 1em; margin: 0 0.75em; vertical-align: -0.12em;
+  fill: none; stroke: currentColor; stroke-width: 1px; overflow: visible; }
+.crawler .sep path { vector-effect: non-scaling-stroke; }
 @media (prefers-reduced-motion: reduce) { .crawler .crawl { animation: none; } }
 
 /* Title + extra info under the featured image; main.js lines it up with the drawn image */
