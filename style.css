@@ -60,7 +60,7 @@ body { font: 12px/1.45 ui-monospace, SFMono-Regular, Consolas, "Liberation Mono"
   background: var(--bg); overflow: hidden;
 }
 /* contextual gesture message, over the bottom left of the video */
-/* drawn by main.js: page font and size, black on a white highlight per line (under the overlay) */
+/* drawn by main.js: page font and size, black on a white highlight per line (above the overlay) */
 #cm { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 #cm[hidden] { display: none; }
 

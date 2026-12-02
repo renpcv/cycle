@@ -24,9 +24,9 @@
     <!-- large hand over the video, inviting people to come closer; shown only while the controls are locked.
          White 1 px dots whose density follows assets/hand-density.png (a blurred hand seen through frosted glass). -->
     <canvas id="big-hand" aria-hidden="true" hidden></canvas>
-    <!-- contextual gesture message, bottom left of the video (main.js draws it; the overlay turns black over it) -->
-    <canvas id="cm" aria-hidden="true" hidden></canvas>
     <canvas class="overlay"></canvas>
+    <!-- contextual gesture message, bottom left of the video (main.js draws it, above the overlay) -->
+    <canvas id="cm" aria-hidden="true" hidden></canvas>
     <button id="start-camera" type="button">Start camera</button>
   </div>
   <!-- config UI (H hides it): settings, image sources, hint -->

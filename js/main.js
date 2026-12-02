@@ -3,7 +3,7 @@
 import { PARAMS, values, ui, clampSet, initKeyboard, updateKeyboard } from './params.js';
 import { initImages, useLocalFiles, useArenaChannel, arenaChannelSlug } from './images.js';
 import { initWheel, setItems, setLayout, featuredIndex, snapSpin, cardCount, render } from './wheel.js';
-import { hand, GESTURE, initHands, startCamera, markers, toggleLock, overlayMask } from './hands.js';
+import { hand, GESTURE, initHands, startCamera, markers, toggleLock } from './hands.js';
 import { isSheet, readSheet, findFilenameColumn, columnNames, chooseColumns, notice, buildCaptions, imageKey } from './captions.js';
 
 const $ = (sel) => document.querySelector(sel);
@@ -263,10 +263,8 @@ function clearWindows(g, ox, oy) {
 }
 
 // Contextual message, bottom left of the video: each line black on its own white highlight, in the page font.
-// Drawn on a canvas under the hand-tracking overlay; a matching black mask (overlayMask) makes the
-// overlay's lines and markers turn black wherever they pass over a highlight.
+// Drawn on a canvas above the hand-tracking overlay, so it covers any markers that pass under it.
 const CM = { left: 0, bottom: 0, padX: 5, padY: 1 };   // flush with the bottom-left corner of the video
-const cmMask = document.createElement('canvas');
 let cmDrawn = '';
 function drawCM(message) {
   const r = cameraBox.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
@@ -274,10 +272,10 @@ function drawCM(message) {
   if (key === cmDrawn) return;
   cmDrawn = key;
   const W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
-  for (const c of [cm, cmMask]) if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
-  const g = cm.getContext('2d'), m = cmMask.getContext('2d');
-  for (const x of [g, m]) { x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, r.width, r.height); }
-  m.fillStyle = '#000';
+  if (cm.width !== W || cm.height !== H) { cm.width = W; cm.height = H; }
+  const g = cm.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, r.width, r.height);
   const body = getComputedStyle(document.body);
   const lh = parseFloat(body.lineHeight) || 17, boxH = Math.round(lh + 2 * CM.padY);
   g.font = `${body.fontSize} ${body.fontFamily}`;
@@ -288,7 +286,6 @@ function drawCM(message) {
     const w = Math.ceil(g.measureText(line).width) + 2 * CM.padX;
     g.fillStyle = '#fff'; g.fillRect(CM.left, y, w, boxH);
     g.fillStyle = '#000'; g.fillText(line, CM.left + CM.padX, y + boxH / 2);
-    m.fillRect(CM.left, y, w, boxH);
     y += boxH;
   }
 }
@@ -381,7 +378,6 @@ function frame(now) {
     : 'Twist = Rotate\nCloser together = Slow\nTouch = Stop';
   cm.hidden = !video.srcObject;
   if (!cm.hidden) drawCM(message);
-  overlayMask.canvas = cm.hidden ? null : cmMask;
   // big hand: shown while locked. Holding the palm fades it out (or, while unlocked, back in) from fadedelay
   // to lockhold seconds; auto-lock fades it in over the same time; the L key snaps it on and off.
   const handFade = Math.max(1e-3, GESTURE.lockhold - GESTURE.fadedelay);
