@@ -262,7 +262,7 @@ function clearWindows(g, ox, oy) {
   }
 }
 
-// Contextual message, bottom left of the video: each line white on its own black bar, in the page font.
+// Contextual message, top left of the video: each line white on its own black bar, in the page font.
 function drawCM(message) {
   if (cm.dataset.message === message) return;
   cm.dataset.message = message;
