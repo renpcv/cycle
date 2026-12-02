@@ -178,6 +178,9 @@ const FILLED = [4, 8];
 // Marker centres in CSS pixels within the camera view, and each marker's half-size including its 1px line,
 // so main.js can clear the big hand's dots under every X and square (little windows to the video).
 export const markers = { list: [], half: 4.5, version: 0 };
+// Opaque (black) wherever the overlay should turn black, e.g. over the gesture message's highlights;
+// covers the whole camera view, so it's stretched to the overlay. main.js sets it.
+export const overlayMask = { canvas: null };
 function drawOverlay() {
   const W = overlay.width, H = overlay.height;
   ctx.clearRect(0, 0, W, H);
@@ -213,5 +216,10 @@ function drawOverlay() {
     else if (!hand.touching) ctx.fillRect(x - s, y - s, 2 * s, 2 * s);
     else cross(x, y);
   });
+  if (overlayMask.canvas) {
+    ctx.globalCompositeOperation = 'source-atop';      // recolour only what's already drawn
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(overlayMask.canvas, 0, 0, W, H);
+  }
   ctx.restore();
 }
