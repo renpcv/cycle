@@ -27,6 +27,7 @@ export const GESTURE = {
   fadedelay: 1,      // seconds of palm before the big hand starts to fade (waving hands don't flicker it)
   autolock: 10,      // seconds without use before the controls lock again (people walk away)
   usedeg: 0.3,       // degrees of turn per frame that count as use (smaller is tracking jitter)
+  usesteady: 1,      // seconds a hand must stay in view before it counts as use (in a crowd, passers-by flicker in and out)
 };
 
 // One Euro filter (same as TD's Filter CHOP 'oneeuro': cutoff 1, speed coefficient 2, slope cutoff 1)
@@ -52,7 +53,7 @@ const filters = Object.fromEntries(Object.keys(JOINTS).flatMap((j) => [[j + 'x',
 // Live state, like the 'gesture' + 'gesture_state' CHOPs (shown in the HUD)
 // starts locked: hold an open palm to unlock the gesture controls
 export const hand = { active: false, spread: 0, angle: 0, palm: 0, palmShape: false, touching: false, engaged: false, gain: 0, locked: true, hold: 0, lockedBy: 'start', lockedAt: 0 };
-const mem = { prev: null, palmSeen: -99, fired: false, t: null, lastUse: 0 };
+const mem = { prev: null, palmSeen: -99, fired: false, t: null, lastUse: 0, seen: 0 };
 
 // L key: lock / unlock directly (counts as use, so an unlock isn't auto-locked straight away)
 export function toggleLock() {
@@ -135,6 +136,10 @@ function updateGesture(now, lm, palmScore) {
     hand.palmShape = false;
   }
 
+  // seconds the hand has been in view without a break; brief flickers never reach usesteady
+  mem.seen = hand.active ? mem.seen + dt : 0;
+  const steady = mem.seen >= s.usesteady;
+
   // touching (clutch), with a gap between the close and open thresholds so it can't flicker
   if (!hand.active) hand.touching = false;
   else if (hand.touching && hand.spread > s.open) hand.touching = false;
@@ -150,7 +155,7 @@ function updateGesture(now, lm, palmScore) {
       hand.locked = !hand.locked; mem.fired = true;
       if (hand.locked) { hand.lockedBy = 'palm'; hand.lockedAt = now; }
     }
-    mem.lastUse = now;                                // holding the palm (incl. reading the instructions) counts as use
+    if (hand.hold >= s.usesteady) mem.lastUse = now;   // holding the palm counts as use (once it's held, not flickered)
   } else { hand.hold = 0; mem.fired = false; }
 
   hand.engaged = hand.active && !hand.locked && !held && !hand.touching;
@@ -161,11 +166,11 @@ function updateGesture(now, lm, palmScore) {
       const t = Math.min(1, Math.max(0, (hand.spread - s.close) / Math.max(1e-4, s.full - s.close)));
       hand.gain = s.gainmin + (s.gainmax - s.gainmin) * t ** s.curve;
       onSpin((d / 360) * hand.gain * s.direction);
-      if (Math.abs(d) > s.usedeg) mem.lastUse = now;   // turning the wheel
+      if (steady && Math.abs(d) > s.usedeg) mem.lastUse = now;   // turning the wheel
     }
   }
   mem.prev = hand.engaged ? hand.angle : null;
-  if (hand.active && hand.touching) mem.lastUse = now;   // pausing to reposition the hand
+  if (steady && hand.touching) mem.lastUse = now;   // pausing to reposition the hand
 
   // auto-lock: unlocked but unused for autolock seconds (hand gone, or just left in view)
   if (!hand.locked && now - mem.lastUse > s.autolock) { hand.locked = true; hand.lockedBy = 'auto'; hand.lockedAt = now; }
