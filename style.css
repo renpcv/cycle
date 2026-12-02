@@ -21,8 +21,9 @@ body { font: 12px/1.45 ui-monospace, SFMono-Regular, Consolas, "Liberation Mono"
 }
 #featured canvas { width: 100%; height: 100%; display: block; }
 
-/* "No images loaded" crawling across a white bar over the placeholder (main.js sets its place and speed) */
-#no-images { position: absolute; background: #fff; padding: 3px 0; color: #000; }
+/* "No images loaded" crawling across the middle of the placeholder, in the body text colour; the page
+   background behind it keeps the placeholder's lines from running through the text (main.js sets place and speed) */
+#no-images { position: absolute; background: var(--bg); padding: 3px 0; color: var(--muted); }
 #no-images[hidden] { display: none; }
 
 /* text crawling right to left in a fixed-width window (main.js fills it and sets the speed) */
@@ -63,8 +64,8 @@ body { font: 12px/1.45 ui-monospace, SFMono-Regular, Consolas, "Liberation Mono"
   background: var(--bg); overflow: hidden;
 }
 /* contextual gesture message, flush with the top-left corner of the video, under the hand-tracking overlay:
-   page font and size, white on a black bar per line, each only as long as its text */
-#cm { position: absolute; left: 0; top: 0; pointer-events: none; display: flex; flex-direction: column; align-items: flex-start; color: #fff; white-space: pre; }
+   page font, size and text colour, on a black bar per line, each only as long as its text */
+#cm { position: absolute; left: 0; top: 0; pointer-events: none; display: flex; flex-direction: column; align-items: flex-start; color: var(--muted); white-space: pre; }
 #cm span { background: #000; padding: 1px 5px; }
 #cm[hidden] { display: none; }
 
