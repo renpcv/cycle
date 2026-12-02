@@ -62,9 +62,9 @@ body { font: 12px/1.45 ui-monospace, SFMono-Regular, Consolas, "Liberation Mono"
 
 #hide-hint {
   color: var(--muted); white-space: nowrap; margin-top: 18px;
-  animation: blink 1s step-end infinite;   /* on and off, to catch the eye */
+  animation: blink 1s step-end infinite;   /* text on and off, to catch the eye; its bar stays */
 }
-@keyframes blink { 50% { opacity: 0; } }
+@keyframes blink { 50% { color: transparent; } }
 @media (prefers-reduced-motion: reduce) { #hide-hint { animation: none; } }
 /* Black and white, high contrast, with the brightest tones pulled down to mid-grey
    so the white hand overlay stands out. Display only: tracking still sees the original video. */
@@ -91,7 +91,12 @@ button:hover { background: rgba(255, 255, 255, 0.16); }
 
 /* Config column, top left: settings, then image sources, then the H hint */
 #config { position: fixed; left: 16px; top: 12px; display: flex; flex-direction: column; align-items: flex-start; }
-#hud pre { margin: 0; color: var(--muted); font: inherit; white-space: pre; }
+#hud pre { margin: 0; color: var(--muted); font: inherit; white-space: pre; display: flex; flex-direction: column; align-items: flex-start; }
+/* black bars behind the config text, so it stays readable when the wheel is zoomed in behind it:
+   one per line, each only as long as its text; they reach 5px out to the left, so the text itself doesn't move */
+#hud pre span:not(.blank), #toolbar > .text-link, #toolbar > #status:not(:empty), #arena-form, #hide-hint {
+  background: var(--bg); padding-left: 5px; padding-right: 5px; margin-left: -5px;
+}
 #toolbar { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; margin-top: 18px; }
 /* Are.na link: a bare underline to type on, and a text "load" */
 #arena-form { display: flex; gap: 10px; align-items: baseline; margin: 2px 0 4px; }
@@ -112,11 +117,12 @@ button.text-link, button.text-link:hover, a.text-link {
 .text-link.muted { color: var(--muted); }
 button.text-link:hover:not(:disabled), a.text-link:hover { color: var(--fg); }   /* every text link brightens on hover */
 button.text-link:disabled { cursor: default; }
+#toolbar > .text-link, #toolbar > .text-link:hover { background: var(--bg); }   /* keep the bar on hover */
 
 /* Instructions: open under their link, on the page background so they stay readable over images */
 #toolbar .panel {
   background: var(--bg); color: var(--muted); line-height: 1.55;
-  width: min(420px, calc(100vw - 32px)); padding: 8px 10px 4px 0; margin: 2px 0 4px;
+  width: min(425px, calc(100vw - 27px)); padding: 8px 10px 4px 5px; margin: 2px 0 4px -5px;
 }
 #toolbar .panel[hidden] { display: none; }
 #toolbar .panel p { margin: 0 0 8px; }

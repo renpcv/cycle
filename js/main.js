@@ -183,7 +183,11 @@ function drawHud() {
     : hand.engaged ? `dial  spread ${hand.spread.toFixed(2)}  gain ${hand.gain.toFixed(2)}`
     : 'clutch';
   const placeholders = showingPlaceholders();
-  hud.textContent = `0-9 select · ←/→ adjust (shift ×10) · R reset\n\n${rows.join('\n')}\n\n${state} · ${detail}\n${placeholders ? 'no images loaded, placeholders shown' : `${items.length} images`}`;
+  const text = `0-9 select · ←/→ adjust (shift ×10) · R reset\n\n${rows.join('\n')}\n\n${state} · ${detail}\n${placeholders ? 'no images loaded, placeholders shown' : `${items.length} images`}`;
+  if (hud.dataset.text === text) return;
+  hud.dataset.text = text;
+  // one span per line, so each gets its own black bar (blank lines stay bare)
+  hud.replaceChildren(...text.split('\n').map((line) => Object.assign(document.createElement('span'), { textContent: line || ' ', className: line ? '' : 'blank' })));
 }
 
 // ---------- layout: wheel sits left of the featured image, above the camera view ----------
