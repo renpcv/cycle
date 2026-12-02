@@ -6,6 +6,8 @@
 
 import * as THREE from 'three';
 
+const VIEW_WIDTH = 10;   // world units across the view at zoom 1 (the TD project's view)
+
 let renderer, scene, camera, orbit;
 const meshes = new Map();       // item key -> mesh
 let order = [];                 // item keys in wheel order
@@ -91,11 +93,11 @@ export function render(v) {
 
   orbit.rotation.set(-v.elevation * Math.PI / 180, v.azimuth * Math.PI / 180, 0);
 
-  // Orthographic view 'zoom' units wide, shifted so the wheel centre lands at layout.cx/cy
+  // Orthographic view VIEW_WIDTH / zoom units wide (bigger zoom = closer), shifted so the wheel centre lands at layout.cx/cy
   const { clientWidth: w, clientHeight: h } = renderer.domElement;
   const pr = renderer.getPixelRatio();
   if (renderer.domElement.width !== Math.round(w * pr) || renderer.domElement.height !== Math.round(h * pr)) renderer.setSize(w, h, false);
-  const W = v.zoom, H = v.zoom * h / w;
+  const W = VIEW_WIDTH / v.zoom, H = W * h / w;
   camera.left = -W * layout.cx; camera.right = W * (1 - layout.cx);
   camera.top = H * layout.cy;   camera.bottom = -H * (1 - layout.cy);
   camera.updateProjectionMatrix();

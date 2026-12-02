@@ -13,7 +13,7 @@ export const PARAMS = [
   { name: 'card_yaw',  key: '5', default: 13,    step: 1,     hold: 0.5,   min: -180, max: 180 },
   { name: 'elevation', key: '6', default: 35.5,  step: 1,     hold: 0.5,   min: 0,    max: 90,  label: 'camera_lat' },
   { name: 'azimuth',   key: '7', default: 32.56, step: 1,     hold: 0.5,   min: -180, max: 180, label: 'camera_azi' },
-  { name: 'zoom',      key: '8', default: 10,    step: 0.25,  hold: 0.1,   min: 1,    max: null },
+  { name: 'zoom',      key: '8', default: 1,     step: 0.025, hold: 0.01,  min: 0.1,  max: 10 },   // magnification: 2 = twice as close
   { name: 'focus_dir', key: '9', default: 109,   step: 5,     hold: 1,     min: -180, max: 180 },
   { name: 'image',     key: '0', snap: true },   // not a stored value: arrows snap the wheel image by image
 ];
