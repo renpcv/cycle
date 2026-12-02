@@ -285,42 +285,7 @@ new ResizeObserver(layout).observe(cameraBox);
 layout();
 
 // ---------- featured image: drawn to fit its box, only when it changes ----------
-const noImages = $('#no-images');
-const CRAWL = { speed: 30 };   // px per second
 const showingPlaceholders = () => items.length > 0 && items.every((it) => /^placeholder-\d+\.png$/i.test(it.name));   // the default set
-
-// "No images loaded" crawling right to left across the middle of the drawn placeholder
-function placeNoImages(w, h) {
-  noImages.hidden = !showingPlaceholders();
-  if (noImages.hidden) return;
-  const k = featuredCanvas.clientWidth / featuredCanvas.width;
-  const width = w * k;
-  fillCrawl(noImages, 'No images loaded', width);
-  noImages.style.left = `${(featuredCanvas.width - w) / 2 * k}px`;
-  noImages.style.top = `${featuredCanvas.height / 2 * k - noImages.offsetHeight / 2}px`;
-}
-
-// X marker between repeats, drawn like the hand-tracking X's (1 px lines), as tall as the text
-function crawlSeparator() {
-  const ns = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('class', 'sep'); svg.setAttribute('viewBox', '0 0 12 12'); svg.setAttribute('aria-hidden', 'true');
-  const path = document.createElementNS(ns, 'path');
-  path.setAttribute('d', 'M0 0L12 12M12 0L0 12');
-  svg.append(path);
-  return svg;
-}
-
-// Fill a .crawler with its text repeated (an X after each), `width` px wide, crawling at CRAWL.speed
-function fillCrawl(el, text, width) {
-  const halves = el.querySelectorAll('.crawl > span');
-  const unit = (n) => Array.from({ length: n }, () => [document.createTextNode(text), crawlSeparator()]).flat();
-  halves[0].replaceChildren(...unit(1));
-  const copies = Math.ceil(width / Math.max(1, halves[0].offsetWidth)) + 1;   // each half at least as wide as the window
-  halves.forEach((s) => s.replaceChildren(...unit(copies)));
-  el.style.width = `${width}px`;
-  el.style.setProperty('--crawl-time', `${halves[0].offsetWidth / CRAWL.speed}s`);
-}
 
 function drawFeatured(i) {
   const it = items[i];
@@ -329,15 +294,15 @@ function drawFeatured(i) {
   const g = featuredCanvas.getContext('2d');
   g.clearRect(0, 0, featuredCanvas.width, featuredCanvas.height);
   captionBox.hidden = true;
-  noImages.hidden = true;
   if (!it) return;
   const W = featuredCanvas.width, H = featuredCanvas.height;
   const s = Math.min(W / it.full.width, H / it.full.height);
   const w = it.full.width * s, h = it.full.height * s;
   g.imageSmoothingQuality = 'high';
   g.drawImage(it.full, (W - w) / 2, (H - h) / 2, w, h);
-  drawCaption(captions?.get(imageKey(it.name)), w, h);
-  placeNoImages(w, h);
+  // placeholders: "No images loaded" where an image's title would go
+  const cap = showingPlaceholders() ? { title: 'No images loaded', extras: [] } : captions?.get(imageKey(it.name));
+  drawCaption(cap, w, h);
 }
 
 // Title and extra lines under the featured image, aligned to the drawn image (canvas px -> CSS px)

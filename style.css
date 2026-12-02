@@ -21,21 +21,6 @@ body { font: 12px/1.45 ui-monospace, SFMono-Regular, Consolas, "Liberation Mono"
 }
 #featured canvas { width: 100%; height: 100%; display: block; }
 
-/* "No images loaded" crawling across the middle of the placeholder, in white,
-   straight over the image (main.js sets place and speed) */
-#no-images { position: absolute; padding: 3px 0; color: #fff; }
-#no-images[hidden] { display: none; }
-
-/* text crawling right to left in a fixed-width window (main.js fills it and sets the speed) */
-.crawler { overflow: hidden; white-space: pre; }
-.crawler .crawl { display: flex; width: max-content; animation: crawl var(--crawl-time, 20s) linear infinite; }
-@keyframes crawl { to { transform: translateX(-50%); } }   /* two identical halves, so the loop is seamless */
-/* X marker between repeats, like the hand-tracking X's: 1 px lines, as tall as the text */
-.crawler .sep { display: inline-block; width: 1em; height: 1em; margin: 0 0.75em; vertical-align: -0.12em;
-  fill: none; stroke: currentColor; stroke-width: 1px; overflow: visible; }
-.crawler .sep path { vector-effect: non-scaling-stroke; }
-@media (prefers-reduced-motion: reduce) { .crawler .crawl { animation: none; } }
-
 /* Title + extra info under the featured image; main.js lines it up with the drawn image */
 #caption { position: absolute; display: flex; flex-direction: column; gap: 4px; }
 #caption[hidden] { display: none; }
