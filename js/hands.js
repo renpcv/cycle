@@ -19,8 +19,7 @@ export const GESTURE = {
   curve: 0.6,        // < 1 keeps more speed as the fingers close
   direction: 1,      // set to -1 to reverse the dial
   maxstep: 45,       // ignore angle jumps bigger than this (tracking glitches)
-  lockhold: 3,       // seconds of open palm to unlock
-  relockhold: 5,     // seconds of open palm to lock again (longer, so a raised hand mid-use doesn't lock it by accident)
+  lockhold: 3,       // seconds of open palm to unlock (locking is left to autolock)
   palmscore: 0.4,    // Open_Palm score that counts as an open palm
   palmgrace: 0.4,    // seconds of dropout allowed while holding the palm
   palmstraight: 1.15, // open hand by shape: each fingertip this much further from the wrist than its middle joint
@@ -53,8 +52,8 @@ const filters = Object.fromEntries(Object.keys(JOINTS).flatMap((j) => [[j + 'x',
 
 // Live state, like the 'gesture' + 'gesture_state' CHOPs (shown in the HUD)
 // starts locked: hold an open palm to unlock the gesture controls
-export const hand = { active: false, spread: 0, angle: 0, palm: 0, palmShape: false, touching: false, engaged: false, gain: 0, locked: true, hold: 0, toggled: false, lockedBy: 'start', lockedAt: 0 };
-const mem = { prev: null, palmSeen: -99, fired: false, t: null, lastUse: 0, seen: 0 };
+export const hand = { active: false, spread: 0, angle: 0, palm: 0, palmShape: false, touching: false, engaged: false, gain: 0, locked: true, hold: 0, lockedBy: 'start', lockedAt: 0 };
+const mem = { prev: null, palmSeen: -99, t: null, lastUse: 0, seen: 0 };
 
 // L key: lock / unlock directly (counts as use, so an unlock isn't auto-locked straight away)
 export function toggleLock() {
@@ -146,21 +145,17 @@ function updateGesture(now, lm, palmScore) {
   else if (hand.touching && hand.spread > s.open) hand.touching = false;
   else if (!hand.touching && hand.spread < s.close) hand.touching = true;
 
-  // open palm: held for lockhold seconds unlocks, relockhold seconds locks
+  // open palm, while locked: held for lockhold seconds unlocks. Once unlocked it is just another way to hold
+  // the hand, and twists like the thumb-and-index pinch; the controls only lock again by themselves (autolock).
   // (either MediaPipe's Open_Palm score or the hand's shape counts, since the score alone runs close to its threshold)
   if (hand.active && (hand.palm > s.palmscore || hand.palmShape)) mem.palmSeen = now;
   const held = now - mem.palmSeen < s.palmgrace;     // bridge brief recognition dropouts
-  if (held) {
+  if (held && hand.locked) {
     hand.hold += dt;                                  // seconds the palm has been up
-    if (!mem.fired && hand.hold >= (hand.locked ? s.lockhold : s.relockhold)) {
-      hand.locked = !hand.locked; mem.fired = true;
-      if (hand.locked) { hand.lockedBy = 'palm'; hand.lockedAt = now; }
-    }
-    if (hand.hold >= s.usesteady) mem.lastUse = now;   // holding the palm counts as use (once it's held, not flickered)
-  } else { hand.hold = 0; mem.fired = false; }
-  hand.toggled = mem.fired;                           // this palm hold already locked / unlocked
+    if (hand.hold >= s.lockhold) { hand.locked = false; hand.hold = 0; mem.lastUse = now; }
+  } else hand.hold = 0;
 
-  hand.engaged = hand.active && !hand.locked && !held && !hand.touching;
+  hand.engaged = hand.active && !hand.locked && !hand.touching;
   hand.gain = 0;
   if (hand.engaged && mem.prev !== null) {
     const d = ((hand.angle - mem.prev + 540) % 360) - 180;     // change since last frame, wrapped to +-180

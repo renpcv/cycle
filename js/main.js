@@ -340,16 +340,15 @@ function frame(now) {
     : 'Twist = Rotate\nCloser together = Slow\nTouch = Stop';
   cm.hidden = !video.srcObject;
   if (!cm.hidden) drawCM(message);
-  // big hand: shown while locked. Holding the palm fades it out (or, while unlocked, back in) from fadedelay
-  // to lockhold (unlock) or relockhold (lock) seconds; auto-lock fades it in over the same time; the L key snaps it on and off.
-  const need = hand.locked ? GESTURE.lockhold : GESTURE.relockhold;   // palm seconds to unlock / to lock
-  const handFade = Math.max(1e-3, need - GESTURE.fadedelay);
-  const p = !hand.toggled ? Math.min(1, Math.max(0, (hand.hold - GESTURE.fadedelay) / handFade)) : 0;
-  let alpha;
+  // big hand: shown while locked. Holding the palm fades it out from fadedelay to lockhold seconds (the unlock);
+  // auto-lock fades it back in over the same time; the L key snaps it on and off.
+  const handFade = Math.max(1e-3, GESTURE.lockhold - GESTURE.fadedelay);
+  let alpha = 0;
   if (hand.locked) {
+    const p = Math.min(1, Math.max(0, (hand.hold - GESTURE.fadedelay) / handFade));
     const since = performance.now() / 1000 - hand.lockedAt;
     alpha = (hand.lockedBy === 'auto' ? Math.min(1, since / handFade) : 1) * (1 - p);
-  } else alpha = p;
+  }
   bigHand.toggleAttribute('hidden', !video.srcObject || alpha <= 0);
   bigHand.style.opacity = alpha.toFixed(3);
   if (!bigHand.hidden) showBigHand();
