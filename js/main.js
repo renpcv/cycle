@@ -318,13 +318,19 @@ function drawCaption(cap, w, h) {
   if (!cap) return;
   const k = featuredCanvas.clientWidth / featuredCanvas.width;
   const left = (featuredCanvas.width - w) / 2 * k, top = ((featuredCanvas.height + h) / 2) * k;
-  Object.assign(captionBox.style, { left: `${left}px`, top: `${top + 12}px`, width: `${w * k}px` });
+  // 5px wider on each side for the black bars' padding, so the text still lines up with the image
+  Object.assign(captionBox.style, { left: `${left - 5}px`, top: `${top + 12}px`, width: `${w * k + 10}px` });
   const lines = [];
-  if (cap.title) lines.push(Object.assign(document.createElement('div'), { className: 'title', textContent: cap.title }));
+  const bar = () => Object.assign(document.createElement('span'), { className: 'bar' });   // black bar behind each wrapped line
+  if (cap.title) {
+    const b = bar(); b.textContent = cap.title;
+    lines.push(Object.assign(document.createElement('div'), { className: 'title' })); lines.at(-1).append(b);
+  }
   for (const x of cap.extras) {
-    const line = Object.assign(document.createElement('div'), { className: 'extra' });
-    if (x.heading) line.append(Object.assign(document.createElement('span'), { className: 'heading', textContent: x.label }));
-    line.append(x.value);
+    const line = Object.assign(document.createElement('div'), { className: 'extra' }), b = bar();
+    if (x.heading) b.append(Object.assign(document.createElement('span'), { className: 'heading', textContent: x.label }));
+    b.append(x.value);
+    line.append(b);
     lines.push(line);
   }
   captionBox.replaceChildren(...lines);

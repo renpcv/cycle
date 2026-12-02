@@ -26,6 +26,8 @@ body { font: 12px/1.45 ui-monospace, SFMono-Regular, Consolas, "Liberation Mono"
 #caption[hidden] { display: none; }
 #caption .title { font-size: 15px; line-height: 1.3; color: var(--fg); }
 #caption .extra { font-size: 12px; line-height: 1.35; color: var(--muted); }
+/* black bar behind each line (and each wrapped part of a line), so the text stays readable over the wheel */
+#caption .bar { background: var(--bg); padding: 1px 5px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 #caption .extra .heading { color: color-mix(in srgb, var(--fg) 30%, transparent); margin-right: 0.6em; }   /* optional column name, dimmer than the value */
 
 /* Spreadsheet column picker */
