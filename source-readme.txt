@@ -56,7 +56,7 @@ Keyboard: 0-9 pick a setting (0: step image by image), left/right arrows adjust 
 steps), R resets it, H hides or shows the settings.
 
 Hands (click "Start camera" first):
-- Gestures start locked. Show an open palm for 3 seconds to unlock (and again to lock).
+- Gestures start locked. Show an open palm for 3 seconds to unlock, and for 5 seconds to lock.
   They lock again by themselves after 6 seconds without use (GESTURE.autolock in js/hands.js);
   a hand only counts as use once it has stayed in view for a second, so passers-by flickering
   in and out of a crowded room don't keep them unlocked (GESTURE.usesteady).
