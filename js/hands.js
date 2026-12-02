@@ -53,7 +53,7 @@ const filters = Object.fromEntries(Object.keys(JOINTS).flatMap((j) => [[j + 'x',
 // Live state, like the 'gesture' + 'gesture_state' CHOPs (shown in the HUD)
 // starts locked: hold an open palm to unlock the gesture controls
 export const hand = { active: false, spread: 0, angle: 0, palm: 0, palmShape: false, touching: false, engaged: false, gain: 0, locked: true, hold: 0, lockedBy: 'start', lockedAt: 0 };
-const mem = { prev: null, palmSeen: -99, t: null, lastUse: 0, seen: 0 };
+const mem = { prev: null, palmSeen: -99, release: false, t: null, lastUse: 0, seen: 0 };
 
 // L key: lock / unlock directly (counts as use, so an unlock isn't auto-locked straight away)
 export function toggleLock() {
@@ -150,7 +150,8 @@ function updateGesture(now, lm, palmScore) {
   // (either MediaPipe's Open_Palm score or the hand's shape counts, since the score alone runs close to its threshold)
   if (hand.active && (hand.palm > s.palmscore || hand.palmShape)) mem.palmSeen = now;
   const held = now - mem.palmSeen < s.palmgrace;     // bridge brief recognition dropouts
-  if (held && hand.locked) {
+  if (!held) mem.release = false;                     // palm down (or hand gone): a new hold can unlock
+  if (held && hand.locked && !mem.release) {
     hand.hold += dt;                                  // seconds the palm has been up
     if (hand.hold >= s.lockhold) { hand.locked = false; hand.hold = 0; mem.lastUse = now; }
   } else hand.hold = 0;
@@ -170,7 +171,10 @@ function updateGesture(now, lm, palmScore) {
   if (steady && hand.touching) mem.lastUse = now;   // pausing to reposition the hand
 
   // auto-lock: unlocked but unused for autolock seconds (hand gone, or just left in view)
-  if (!hand.locked && now - mem.lastUse > s.autolock) { hand.locked = true; hand.lockedBy = 'auto'; hand.lockedAt = now; }
+  if (!hand.locked && now - mem.lastUse > s.autolock) {
+    hand.locked = true; hand.lockedBy = 'auto'; hand.lockedAt = now;
+    mem.release = true;                               // a palm still up from before must drop first, so it can't unlock again
+  }
 }
 
 // The hand overlay from the patched MediaPipe page: dotted 1px lines that stop short of each joint,
