@@ -182,8 +182,7 @@ function updateGesture(now, lm, palmScore) {
 }
 
 // The hand overlay from the patched MediaPipe page: dotted 1px lines that stop short of each joint,
-// thumb + index tips as filled squares (X while touching); every other joint a 2px dot in the middle of the same
-// empty space, so the two tips stand out; every marker an X while locked.
+// 1px square outlines, thumb + index tips filled (X while touching), every marker an X while locked.
 // Sizes are screen pixels; k converts to canvas pixels since the canvas is scaled down to fit.
 const FILLED = [4, 8];
 // Marker centres in CSS pixels within the camera view, and each marker's half-size including its 1px line,
@@ -220,7 +219,7 @@ function drawOverlay() {
   landmarks.forEach((q, i) => {
     const [x, y] = P(q);
     if (hand.locked) cross(x, y);
-    else if (!FILLED.includes(i)) ctx.fillRect(x - k, y - k, 2 * k, 2 * k);   // dot, centred in the square's void
+    else if (!FILLED.includes(i)) ctx.strokeRect(x - s, y - s, 2 * s, 2 * s);
     else if (!hand.touching) ctx.fillRect(x - s, y - s, 2 * s, 2 * s);
     else cross(x, y);
   });
