@@ -286,7 +286,7 @@ layout();
 
 // ---------- featured image: drawn to fit its box, only when it changes ----------
 const noImages = $('#no-images');
-const CRAWL = { speed: 30 };   // px per second, for every crawling line
+const CRAWL = { speed: 30 };   // px per second
 const showingPlaceholders = () => items.length > 0 && items.every((it) => /^placeholder-\d+\.png$/i.test(it.name));   // the default set
 
 // black bar across the middle of the drawn placeholder, with the text crawling right to left
@@ -308,16 +308,6 @@ function fillCrawl(el, text, width) {
   halves.forEach((s) => { s.textContent = text.repeat(copies); });
   el.style.width = `${width}px`;
   el.style.setProperty('--crawl-time', `${halves[0].offsetWidth / CRAWL.speed}s`);
-}
-
-// "Press H" hint: crawls across the settings column (as wide as the settings readout)
-const hideHint = $('#hide-hint');
-function placeHideHint() {
-  const width = Math.ceil(hud.getBoundingClientRect().width);
-  if (width && hideHint.dataset.width !== String(width)) {
-    hideHint.dataset.width = width;
-    fillCrawl(hideHint, 'Press H to hide config UI · ', width);
-  }
 }
 
 function drawFeatured(i) {
@@ -381,7 +371,7 @@ function frame(now) {
   bigHand.toggleAttribute('hidden', !video.srcObject || alpha <= 0);
   bigHand.style.opacity = alpha.toFixed(3);
   if (!bigHand.hidden) showBigHand();
-  if (ui.hudVisible) { drawHud(); placeHideHint(); }
+  if (ui.hudVisible) drawHud();
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
