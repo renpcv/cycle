@@ -286,7 +286,7 @@ layout();
 
 // ---------- featured image: drawn to fit its box, only when it changes ----------
 const noImages = $('#no-images');
-const CRAWL = { text: 'No images loaded · ', speed: 30 };   // px per second
+const CRAWL = { speed: 30 };   // px per second, for every crawling line
 const showingPlaceholders = () => items.length > 0 && items.every((it) => /^placeholder-\d+\.png$/i.test(it.name));   // the default set
 
 // black bar across the middle of the drawn placeholder, with the text crawling right to left
@@ -295,17 +295,29 @@ function placeNoImages(w, h) {
   if (noImages.hidden) return;
   const k = featuredCanvas.clientWidth / featuredCanvas.width;
   const width = w * k;
-  const halves = noImages.querySelectorAll('.crawl span');
-  const copies = Math.ceil(width / Math.max(1, measureCrawl()) ) + 1;      // each half at least as wide as the bar
-  halves.forEach((s) => { s.textContent = CRAWL.text.repeat(copies); });
-  Object.assign(noImages.style, { left: `${(featuredCanvas.width - w) / 2 * k}px`, width: `${width}px` });
+  fillCrawl(noImages, 'No images loaded · ', width);
+  noImages.style.left = `${(featuredCanvas.width - w) / 2 * k}px`;
   noImages.style.top = `${featuredCanvas.height / 2 * k - noImages.offsetHeight / 2}px`;
-  noImages.style.setProperty('--crawl-time', `${halves[0].offsetWidth / CRAWL.speed}s`);
 }
-function measureCrawl() {
-  const s = noImages.querySelector('.crawl span');
-  s.textContent = CRAWL.text;
-  return s.offsetWidth;
+
+// Fill a .crawler with its text repeated, `width` px wide, crawling at CRAWL.speed
+function fillCrawl(el, text, width) {
+  const halves = el.querySelectorAll('.crawl span');
+  halves[0].textContent = text;
+  const copies = Math.ceil(width / Math.max(1, halves[0].offsetWidth)) + 1;   // each half at least as wide as the window
+  halves.forEach((s) => { s.textContent = text.repeat(copies); });
+  el.style.width = `${width}px`;
+  el.style.setProperty('--crawl-time', `${halves[0].offsetWidth / CRAWL.speed}s`);
+}
+
+// "Press H" hint: crawls across the settings column (as wide as the settings readout)
+const hideHint = $('#hide-hint');
+function placeHideHint() {
+  const width = Math.ceil(hud.getBoundingClientRect().width);
+  if (width && hideHint.dataset.width !== String(width)) {
+    hideHint.dataset.width = width;
+    fillCrawl(hideHint, 'Press H to hide config UI · ', width);
+  }
 }
 
 function drawFeatured(i) {
@@ -369,7 +381,7 @@ function frame(now) {
   bigHand.toggleAttribute('hidden', !video.srcObject || alpha <= 0);
   bigHand.style.opacity = alpha.toFixed(3);
   if (!bigHand.hidden) showBigHand();
-  if (ui.hudVisible) drawHud();
+  if (ui.hudVisible) { drawHud(); placeHideHint(); }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
